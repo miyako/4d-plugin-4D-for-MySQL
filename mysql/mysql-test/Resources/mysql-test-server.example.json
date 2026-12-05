@@ -1,0 +1,7 @@
+{
+    "$comment": "Copy to mysql-test-server.json (git-ignored) to enable live tests. The database must exist and the user needs CREATE/DROP/INSERT/SELECT on it.",
+    "server": "127.0.0.1:3306",
+    "database": "fourd_test",
+    "user": "fourd",
+    "password": "fourd-pass"
+}

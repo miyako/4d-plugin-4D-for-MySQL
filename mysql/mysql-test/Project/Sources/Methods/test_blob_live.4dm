@@ -1,0 +1,40 @@
+//%attributes = {"invisible":true}
+#DECLARE($config : Object)
+var $conn; $sel; $i : Integer
+var $empty; $binary; $large; $out : Blob
+$conn:=test_open($config)
+MySQL_Execute($conn; "DROP TABLE IF EXISTS t4d_blob")
+MySQL_Execute($conn; "CREATE TABLE t4d_blob (id INT, b LONGBLOB)")
+SET BLOB SIZE($binary; 256)
+For ($i; 0; 255)
+	$binary{$i}:=$i
+End for 
+SET BLOB SIZE($large; (3*1024*1024)+17)
+For ($i; 0; BLOB size($large)-1; 4099)
+	$large{$i}:=$i%256
+End for 
+MySQL_AddBlobParameter($conn; "%1"; $empty)
+MySQL_Execute($conn; "INSERT INTO t4d_blob VALUES (1, %1)")
+MySQL_AddBlobParameter($conn; "%1"; $binary)
+MySQL_Execute($conn; "INSERT INTO t4d_blob VALUES (2, %1)")
+MySQL_AddBlobParameter($conn; "%1"; $large)
+MySQL_Execute($conn; "INSERT INTO t4d_blob VALUES (3, %1)")
+MySQL_Execute($conn; "INSERT INTO t4d_blob VALUES (4, NULL)")
+assert_ok($conn; "BLOB inserts")
+$sel:=MySQL_Select($conn; "SELECT b, LENGTH(b) FROM t4d_blob ORDER BY id")
+ASSERT(MySQL_NextRow($sel)=1)
+$out:=f_blob($sel; 0)
+ASSERT((BLOB size($out)=0) & (MySQL_ErrorCode($conn)=0); "empty BLOB")
+ASSERT(f_long($sel; 1)=0; "stored as empty, not NULL")
+ASSERT(MySQL_NextRow($sel)=1)
+$out:=f_blob($sel; 0)
+ASSERT(Generate digest($out; SHA256 digest)=Generate digest($binary; SHA256 digest); "256 byte values")
+ASSERT(MySQL_NextRow($sel)=1)
+$out:=f_blob($sel; 0)
+ASSERT(Generate digest($out; SHA256 digest)=Generate digest($large; SHA256 digest); "large BLOB")
+ASSERT(MySQL_NextRow($sel)=1)
+$out:=f_blob($sel; 0)
+ASSERT((BLOB size($out)=0) & (MySQL_ErrorCode($conn)=-5); "NULL BLOB")
+MySQL_CloseSelect($sel)
+MySQL_Execute($conn; "DROP TABLE t4d_blob")
+MySQL_Close($conn)

@@ -1,0 +1,42 @@
+//%attributes = {"invisible":true}
+#DECLARE($config : Object)
+var $conn; $sel; $protocol : Integer
+var $d; $m; $y; $h; $min; $s : Integer
+$conn:=test_open($config)
+MySQL_Execute($conn; "SET SESSION sql_mode = ''")
+MySQL_Execute($conn; "DROP TABLE IF EXISTS t4d_dt")
+MySQL_Execute($conn; "CREATE TABLE t4d_dt (d DATE, dtm DATETIME(6), ts TIMESTAMP NULL, t TIME, tn TIME, z DATE, n DATE)")
+MySQL_Execute($conn; "INSERT INTO t4d_dt VALUES ('2024-02-29', '1999-12-31 23:59:58.123456', '2021-06-07 08:09:10', '838:59:59', '-01:30:15', '0000-00-00', NULL)")
+assert_ok($conn; "date/time fixture")
+
+For ($protocol; 0; 1)
+	// 0: text protocol; 1: prepared statement (a parameter forces it)
+	If ($protocol=0)
+		$sel:=MySQL_Select($conn; "SELECT d, dtm, ts, t, tn, z, n FROM t4d_dt")
+	Else 
+		MySQL_AddLongintParameter($conn; "%1"; 1)
+		$sel:=MySQL_Select($conn; "SELECT d, dtm, ts, t, tn, z, n FROM t4d_dt WHERE %1 = 1")
+	End if 
+	ASSERT(MySQL_NextRow($sel)=1)
+	MySQL_GetDateField($sel; 0; $d; $m; $y)
+	ASSERT(($d=29) & ($m=2) & ($y=2024); "DATE")
+	MySQL_GetDateField($sel; 1; $d; $m; $y)
+	ASSERT(($d=31) & ($m=12) & ($y=1999); "DATETIME date part")
+	MySQL_GetTimeField($sel; 1; $h; $min; $s)
+	ASSERT(($h=23) & ($min=59) & ($s=58); "DATETIME time part, fraction truncated")
+	MySQL_GetTimeField($sel; 2; $h; $min; $s)
+	ASSERT(($h=8) & ($min=9) & ($s=10); "TIMESTAMP")
+	MySQL_GetTimeField($sel; 3; $h; $min; $s)
+	ASSERT(($h=838) & ($min=59) & ($s=59); "TIME max")
+	MySQL_GetTimeField($sel; 4; $h; $min; $s)
+	ASSERT(($h=-1) & ($min=-30) & ($s=-15); "negative TIME")
+	MySQL_GetDateField($sel; 5; $d; $m; $y)
+	ASSERT(($d=0) & ($m=0) & ($y=0) & (MySQL_ErrorCode($conn)=0); "zero date")
+	MySQL_GetDateField($sel; 6; $d; $m; $y)
+	ASSERT(MySQL_ErrorCode($conn)=-5; "NULL date")
+	MySQL_GetDateField($sel; 3; $d; $m; $y)
+	ASSERT(MySQL_ErrorCode($conn)=-8; "TIME is not a date")
+	MySQL_CloseSelect($sel)
+End for 
+MySQL_Execute($conn; "DROP TABLE t4d_dt")
+MySQL_Close($conn)

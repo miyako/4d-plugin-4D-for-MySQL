@@ -1,0 +1,27 @@
+mysql/mysql-test/Data/*
+mysql/mysql-test/Project/DerivedData/*
+mysql/mysql-test/userPreferences.*
+mysql/mysql-test/Plugins/
+mysql/mysql-test/Logs/
+mysql/cmake-build/
+mysql/build/
+build/
+**/xcuserdata/
+*.vcxproj.user
+.DS_Store
+mysql/mysql-test/Resources/mysql-test-server.json
+# BEGIN 4D PLUGIN PIPELINE (managed)
+/mysql/build/
+/mysql/mysql-test/Plugins/
+/.local-tools/
+/.package-inputs/
+/.package-validation/
+/.release-package/
+/.signed-distribution/
+/.signed-extracted/
+/.publish-extracted/
+/.draft-upload-check/
+/.draft-extracted/
+/.release-notes
+__pycache__/
+# END 4D PLUGIN PIPELINE (managed)

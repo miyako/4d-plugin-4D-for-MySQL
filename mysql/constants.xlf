@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 4D for MySQL defines no constants. This file exists because the plugin layout requires it. -->
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file datatype="x-4DK#" original="mysql" source-language="en">
+    <body/>
+  </file>
+</xliff>

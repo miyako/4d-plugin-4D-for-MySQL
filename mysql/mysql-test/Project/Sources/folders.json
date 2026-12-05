@@ -1,0 +1,33 @@
+{
+    "Tests": {
+        "methods": [
+            "assert_ok",
+            "assert_text",
+            "f_blob",
+            "f_int",
+            "f_long",
+            "f_name",
+            "f_picture",
+            "f_real",
+            "f_string",
+            "f_text",
+            "fixture_blob",
+            "test_all",
+            "test_blob_live",
+            "test_config",
+            "test_connection_live",
+            "test_datetime_live",
+            "test_errors_live",
+            "test_getters_live",
+            "test_lifecycle_live",
+            "test_manual_examples_live",
+            "test_offline",
+            "test_open",
+            "test_parameters_live",
+            "test_picture_live",
+            "test_select_execute_live",
+            "test_unicode_live"
+        ]
+    },
+    "trash": {}
+}
