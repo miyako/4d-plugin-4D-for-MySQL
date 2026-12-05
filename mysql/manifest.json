@@ -84,7 +84,7 @@
         },
         {
             "theme": "MySQL Errors and metadata",
-            "syntax": "MySQL_GetFieldName(&L;&L):T",
+            "syntax": "MySQL_GetFieldName(&L;&L;&T)",
             "threadSafe": false
         },
         {
@@ -94,7 +94,7 @@
         },
         {
             "theme": "MySQL Results",
-            "syntax": "MySQL_GetStringField(&L;&L):T",
+            "syntax": "MySQL_GetStringField(&L;&L;&T)",
             "threadSafe": false
         },
         {
@@ -104,22 +104,22 @@
         },
         {
             "theme": "MySQL Results",
-            "syntax": "MySQL_GetIntegerField(&L;&L):L",
+            "syntax": "MySQL_GetIntegerField(&L;&L;&L)",
             "threadSafe": false
         },
         {
             "theme": "MySQL Results",
-            "syntax": "MySQL_GetLongIntField(&L;&L):L",
+            "syntax": "MySQL_GetLongIntField(&L;&L;&L)",
             "threadSafe": false
         },
         {
             "theme": "MySQL Results",
-            "syntax": "MySQL_GetTextField(&L;&L):T",
+            "syntax": "MySQL_GetTextField(&L;&L;&T)",
             "threadSafe": false
         },
         {
             "theme": "MySQL Results",
-            "syntax": "MySQL_GetRealField(&L;&L):8",
+            "syntax": "MySQL_GetRealField(&L;&L;&8)",
             "threadSafe": false
         },
         {
@@ -129,12 +129,12 @@
         },
         {
             "theme": "MySQL Results",
-            "syntax": "MySQL_GetPictureField(&L;&L):P",
+            "syntax": "MySQL_GetPictureField(&L;&L;&P)",
             "threadSafe": false
         },
         {
             "theme": "MySQL Results",
-            "syntax": "MySQL_GetBlobField(&L;&L):O",
+            "syntax": "MySQL_GetBlobField(&L;&L;&O)",
             "threadSafe": false
         },
         {

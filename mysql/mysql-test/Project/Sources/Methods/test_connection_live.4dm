@@ -7,8 +7,8 @@ assert_text(MySQL_LastConnectFailure; ""; "no failure after success")
 // The session negotiates utf8mb4.
 $sel:=MySQL_Select($conn; "SELECT @@character_set_client, @@character_set_results")
 ASSERT(MySQL_NextRow($sel)=1)
-assert_text(MySQL_GetStringField($sel; 0); "utf8mb4"; "character_set_client")
-assert_text(MySQL_GetStringField($sel; 1); "utf8mb4"; "character_set_results")
+assert_text(f_string($sel; 0); "utf8mb4"; "character_set_client")
+assert_text(f_string($sel; 1); "utf8mb4"; "character_set_results")
 MySQL_CloseSelect($sel)
 MySQL_Close($conn)
 

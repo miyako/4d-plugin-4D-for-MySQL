@@ -19,10 +19,10 @@ For ($i; 0; $values.length-1)
 	assert_ok($conn; "Unicode insert "+String($i))
 End for 
 $sel:=MySQL_Select($conn; "SELECT `名前` FROM `表4d` ORDER BY id")
-assert_text(MySQL_GetFieldName($sel; 0); "名前"; "Unicode column name")
+assert_text(f_name($sel; 0); "名前"; "Unicode column name")
 For ($i; 0; $values.length-1)
 	ASSERT(MySQL_NextRow($sel)=1)
-	assert_text(MySQL_GetTextField($sel; 0); $values[$i]; "Unicode value "+String($i))
+	assert_text(f_text($sel; 0); $values[$i]; "Unicode value "+String($i))
 End for 
 MySQL_CloseSelect($sel)
 MySQL_Execute($conn; "DROP TABLE `表4d`")

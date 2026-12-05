@@ -7,7 +7,7 @@
 - 全体を Unicode で処理します（4D との境界は UTF-16、通信は `utf8mb4`）。
 - 値はサーバー側のプリペアドステートメントで渡します。SQL 文字列に値を埋め込むことはありません。
 - ピクチャは 1 つの通常の画像ファイル（PNG、PDF、SVG、TIFF、BMP、JPEG、GIF のいずれか）として保存します。4D 独自のコンテナ形式は使いません。
-- コマンドは追加していません。2004 年版リファレンスガイドの 28 コマンドをすべて実装しています。
+- コマンドは追加していません。2004 年版リファレンスガイドの 28 コマンドを、ガイドどおりの構文ですべて実装しています。値を取得するコマンドは最後の引数に値を返すので、既存のコードはそのまま動きます。
 
 > **状態：リリース前です。** コア部分はネイティブテストで MariaDB サーバーに接続して検証済みです。ただし macOS と Windows 向けのビルドも 4D 上での実行もまだ行っておらず、リリースもしていません。何を検証済みかは [docs/validation.md](docs/validation.md) を、MariaDB Connector/C のリンク方式（未決定）については [docs/licensing.md](docs/licensing.md) をご覧ください。
 
@@ -19,52 +19,60 @@
 
 ## コマンド
 
+構文は 2004 年版ガイドのとおりです（現在の 4D では String は Text、Integer は Longint です）。
+
 | Command | Syntax |
 |---|---|
 | `MySQL_Connect` | `MySQL_Connect(server; database; user; password) → Longint` |
-| `MySQL_LastConnectFailure` | `MySQL_LastConnectFailure → Text` |
+| `MySQL_LastConnectFailure` | `MySQL_LastConnectFailure → String` |
 | `MySQL_Close` | `MySQL_Close(connID)` |
-| `MySQL_AddIntegerParameter` | `MySQL_AddIntegerParameter(connID; key; value)` |
-| `MySQL_AddLongintParameter` | `MySQL_AddLongintParameter(connID; key; value)` |
-| `MySQL_AddRealParameter` | `MySQL_AddRealParameter(connID; key; value)` |
-| `MySQL_AddStringParameter` | `MySQL_AddStringParameter(connID; key; value)` |
-| `MySQL_AddTextParameter` | `MySQL_AddTextParameter(connID; key; value)` |
-| `MySQL_AddDateParameter` | `MySQL_AddDateParameter(connID; key; value)` |
-| `MySQL_AddPictureParameter` | `MySQL_AddPictureParameter(connID; key; value)` |
-| `MySQL_AddBlobParameter` | `MySQL_AddBlobParameter(connID; key; value)` |
-| `MySQL_Select` | `MySQL_Select(connID; sql) → Longint` |
-| `MySQL_Execute` | `MySQL_Execute(connID; sql)` |
+| `MySQL_AddIntegerParameter` | `MySQL_AddIntegerParameter(connID; key; paramValue)` |
+| `MySQL_AddLongintParameter` | `MySQL_AddLongintParameter(connID; key; paramValue)` |
+| `MySQL_AddRealParameter` | `MySQL_AddRealParameter(connID; key; paramValue)` |
+| `MySQL_AddStringParameter` | `MySQL_AddStringParameter(connID; key; paramValue)` |
+| `MySQL_AddTextParameter` | `MySQL_AddTextParameter(connID; key; paramValue)` |
+| `MySQL_AddDateParameter` | `MySQL_AddDateParameter(connID; key; paramValue)` |
+| `MySQL_AddPictureParameter` | `MySQL_AddPictureParameter(connID; key; paramValue)` |
+| `MySQL_AddBlobParameter` | `MySQL_AddBlobParameter(connID; key; paramValue)` |
+| `MySQL_Select` | `MySQL_Select(connID; query) → Longint` |
+| `MySQL_Execute` | `MySQL_Execute(connID; statement)` |
 | `MySQL_ErrorCode` | `MySQL_ErrorCode(connID) → Longint` |
-| `MySQL_ErrorString` | `MySQL_ErrorString(connID) → Text` |
-| `MySQL_FieldCount` | `MySQL_FieldCount(selectID) → Longint` |
-| `MySQL_GetFieldName` | `MySQL_GetFieldName(selectID; fieldIndex) → Text` |
-| `MySQL_NextRow` | `MySQL_NextRow(selectID) → Longint` (1 = row, 0 = end) |
-| `MySQL_GetStringField` | `MySQL_GetStringField(selectID; fieldIndex) → Text` |
+| `MySQL_ErrorString` | `MySQL_ErrorString(connID) → String` |
+| `MySQL_FieldCount` | `MySQL_FieldCount(selectID) → Integer` |
+| `MySQL_GetFieldName` | `MySQL_GetFieldName(selectID; fieldIndex; fieldName)` |
+| `MySQL_NextRow` | `MySQL_NextRow(selectID) → Integer` (1 = row, 0 = end) |
+| `MySQL_GetStringField` | `MySQL_GetStringField(selectID; fieldIndex; fieldValue)` |
 | `MySQL_GetDateField` | `MySQL_GetDateField(selectID; fieldIndex; day; month; year)` |
-| `MySQL_GetIntegerField` | `MySQL_GetIntegerField(selectID; fieldIndex) → Longint` |
-| `MySQL_GetLongIntField` | `MySQL_GetLongIntField(selectID; fieldIndex) → Longint` |
-| `MySQL_GetTextField` | `MySQL_GetTextField(selectID; fieldIndex) → Text` |
-| `MySQL_GetRealField` | `MySQL_GetRealField(selectID; fieldIndex) → Real` |
+| `MySQL_GetIntegerField` | `MySQL_GetIntegerField(selectID; fieldIndex; fieldValue)` |
+| `MySQL_GetLongIntField` | `MySQL_GetLongIntField(selectID; fieldIndex; fieldValue)` |
+| `MySQL_GetTextField` | `MySQL_GetTextField(selectID; fieldIndex; fieldValue)` |
+| `MySQL_GetRealField` | `MySQL_GetRealField(selectID; fieldIndex; fieldValue)` |
 | `MySQL_GetTimeField` | `MySQL_GetTimeField(selectID; fieldIndex; hour; minutes; seconds)` |
-| `MySQL_GetPictureField` | `MySQL_GetPictureField(selectID; fieldIndex) → Picture` |
-| `MySQL_GetBlobField` | `MySQL_GetBlobField(selectID; fieldIndex) → BLOB` |
+| `MySQL_GetPictureField` | `MySQL_GetPictureField(selectID; fieldIndex; fieldValue)` |
+| `MySQL_GetBlobField` | `MySQL_GetBlobField(selectID; fieldIndex; fieldValue)` |
 | `MySQL_CloseSelect` | `MySQL_CloseSelect(selectID)` |
 
 例：
 
 ```4d
-var $conn; $sel : Integer
+var $conn; $sel; $id : Integer
+var $name : Text
 $conn:=MySQL_Connect("db.example.com:3306"; "shop"; "user"; "secret")
 If ($conn=0)
 	ALERT(MySQL_LastConnectFailure)
 Else 
-	MySQL_AddTextParameter($conn; "%1"; "O'Reilly")
+	MySQL_AddStringParameter($conn; "%1"; "O'Reilly")
 	$sel:=MySQL_Select($conn; "SELECT id, name FROM customers WHERE name = %1")
-	While (MySQL_NextRow($sel)=1)
-		// フィールド番号は 0 から
-		ALERT(String(MySQL_GetLongIntField($sel; 0))+" "+MySQL_GetTextField($sel; 1))
-	End while 
-	MySQL_CloseSelect($sel)
+	If ($sel=0)
+		ALERT(MySQL_ErrorString($conn))
+	Else 
+		While (MySQL_NextRow($sel)=1)
+			// フィールド番号は 0 から
+			MySQL_GetLongIntField($sel; 0; $id)
+			MySQL_GetStringField($sel; 1; $name)
+		End while 
+		MySQL_CloseSelect($sel)
+	End if 
 	MySQL_Close($conn)
 End if 
 ```
@@ -74,9 +82,10 @@ End if
 2004 年版ガイドに定めのない動作（パラメーターの有効期間、SQL NULL、オーバーフロー、タイムゾーン、TLS、ピクチャ形式の選択、エラーコード）は [docs/compatibility-matrix.md](docs/compatibility-matrix.md) にまとめています。主な点は次のとおりです。
 
 - 登録したパラメーターは、同じ接続で次に実行する `MySQL_Select` または `MySQL_Execute` で使われ、そこで消えます。
-- SQL NULL を読んだ取得コマンドは空の値を返し、`MySQL_ErrorCode` を −5 にします。
+- SQL NULL を読んだ取得コマンドは出力引数に空の値を入れ、`MySQL_ErrorCode` を −5 にします。
 - Integer または Longint の範囲を超える値は 0 を返し、エラー −7 になります。黙って切り捨てることはありません。
 - サーバーが TLS に対応していれば TLS を使います（証明書は検証しません）。
+- ガイドにある 4.1/5.0 サーバー向けの `OLD_PASSWORD()` の注意書きには従わないでください。現在の認証方式に対応しています。
 
 ## 定数
 

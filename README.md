@@ -14,7 +14,8 @@ to current MySQL and MariaDB servers through
 - Pictures are stored as one ordinary image file (PNG, PDF, SVG, TIFF, BMP,
   JPEG or GIF), never as a 4D container.
 - No commands were added. The interface is the complete 28-command set of
-  the 2004 reference guide.
+  the 2004 reference guide, with its signatures: getters return their value
+  through the last parameter, so existing code runs unchanged.
 
 > **Status: pre-release.** The core is tested natively against a live
 > MariaDB server, but the plugin has not yet been built or run in 4D on
@@ -31,52 +32,60 @@ to current MySQL and MariaDB servers through
 
 ## Commands
 
+Syntax as in the 2004 guide (String is Text in current 4D, Integer is Longint).
+
 | Command | Syntax |
 |---|---|
 | `MySQL_Connect` | `MySQL_Connect(server; database; user; password) → Longint` |
-| `MySQL_LastConnectFailure` | `MySQL_LastConnectFailure → Text` |
+| `MySQL_LastConnectFailure` | `MySQL_LastConnectFailure → String` |
 | `MySQL_Close` | `MySQL_Close(connID)` |
-| `MySQL_AddIntegerParameter` | `MySQL_AddIntegerParameter(connID; key; value)` |
-| `MySQL_AddLongintParameter` | `MySQL_AddLongintParameter(connID; key; value)` |
-| `MySQL_AddRealParameter` | `MySQL_AddRealParameter(connID; key; value)` |
-| `MySQL_AddStringParameter` | `MySQL_AddStringParameter(connID; key; value)` |
-| `MySQL_AddTextParameter` | `MySQL_AddTextParameter(connID; key; value)` |
-| `MySQL_AddDateParameter` | `MySQL_AddDateParameter(connID; key; value)` |
-| `MySQL_AddPictureParameter` | `MySQL_AddPictureParameter(connID; key; value)` |
-| `MySQL_AddBlobParameter` | `MySQL_AddBlobParameter(connID; key; value)` |
-| `MySQL_Select` | `MySQL_Select(connID; sql) → Longint` |
-| `MySQL_Execute` | `MySQL_Execute(connID; sql)` |
+| `MySQL_AddIntegerParameter` | `MySQL_AddIntegerParameter(connID; key; paramValue)` |
+| `MySQL_AddLongintParameter` | `MySQL_AddLongintParameter(connID; key; paramValue)` |
+| `MySQL_AddRealParameter` | `MySQL_AddRealParameter(connID; key; paramValue)` |
+| `MySQL_AddStringParameter` | `MySQL_AddStringParameter(connID; key; paramValue)` |
+| `MySQL_AddTextParameter` | `MySQL_AddTextParameter(connID; key; paramValue)` |
+| `MySQL_AddDateParameter` | `MySQL_AddDateParameter(connID; key; paramValue)` |
+| `MySQL_AddPictureParameter` | `MySQL_AddPictureParameter(connID; key; paramValue)` |
+| `MySQL_AddBlobParameter` | `MySQL_AddBlobParameter(connID; key; paramValue)` |
+| `MySQL_Select` | `MySQL_Select(connID; query) → Longint` |
+| `MySQL_Execute` | `MySQL_Execute(connID; statement)` |
 | `MySQL_ErrorCode` | `MySQL_ErrorCode(connID) → Longint` |
-| `MySQL_ErrorString` | `MySQL_ErrorString(connID) → Text` |
-| `MySQL_FieldCount` | `MySQL_FieldCount(selectID) → Longint` |
-| `MySQL_GetFieldName` | `MySQL_GetFieldName(selectID; fieldIndex) → Text` |
-| `MySQL_NextRow` | `MySQL_NextRow(selectID) → Longint` (1 = row, 0 = end) |
-| `MySQL_GetStringField` | `MySQL_GetStringField(selectID; fieldIndex) → Text` |
+| `MySQL_ErrorString` | `MySQL_ErrorString(connID) → String` |
+| `MySQL_FieldCount` | `MySQL_FieldCount(selectID) → Integer` |
+| `MySQL_GetFieldName` | `MySQL_GetFieldName(selectID; fieldIndex; fieldName)` |
+| `MySQL_NextRow` | `MySQL_NextRow(selectID) → Integer` (1 = row, 0 = end) |
+| `MySQL_GetStringField` | `MySQL_GetStringField(selectID; fieldIndex; fieldValue)` |
 | `MySQL_GetDateField` | `MySQL_GetDateField(selectID; fieldIndex; day; month; year)` |
-| `MySQL_GetIntegerField` | `MySQL_GetIntegerField(selectID; fieldIndex) → Longint` |
-| `MySQL_GetLongIntField` | `MySQL_GetLongIntField(selectID; fieldIndex) → Longint` |
-| `MySQL_GetTextField` | `MySQL_GetTextField(selectID; fieldIndex) → Text` |
-| `MySQL_GetRealField` | `MySQL_GetRealField(selectID; fieldIndex) → Real` |
+| `MySQL_GetIntegerField` | `MySQL_GetIntegerField(selectID; fieldIndex; fieldValue)` |
+| `MySQL_GetLongIntField` | `MySQL_GetLongIntField(selectID; fieldIndex; fieldValue)` |
+| `MySQL_GetTextField` | `MySQL_GetTextField(selectID; fieldIndex; fieldValue)` |
+| `MySQL_GetRealField` | `MySQL_GetRealField(selectID; fieldIndex; fieldValue)` |
 | `MySQL_GetTimeField` | `MySQL_GetTimeField(selectID; fieldIndex; hour; minutes; seconds)` |
-| `MySQL_GetPictureField` | `MySQL_GetPictureField(selectID; fieldIndex) → Picture` |
-| `MySQL_GetBlobField` | `MySQL_GetBlobField(selectID; fieldIndex) → BLOB` |
+| `MySQL_GetPictureField` | `MySQL_GetPictureField(selectID; fieldIndex; fieldValue)` |
+| `MySQL_GetBlobField` | `MySQL_GetBlobField(selectID; fieldIndex; fieldValue)` |
 | `MySQL_CloseSelect` | `MySQL_CloseSelect(selectID)` |
 
 Example:
 
 ```4d
-var $conn; $sel : Integer
+var $conn; $sel; $id : Integer
+var $name : Text
 $conn:=MySQL_Connect("db.example.com:3306"; "shop"; "user"; "secret")
 If ($conn=0)
 	ALERT(MySQL_LastConnectFailure)
 Else 
-	MySQL_AddTextParameter($conn; "%1"; "O'Reilly")
+	MySQL_AddStringParameter($conn; "%1"; "O'Reilly")
 	$sel:=MySQL_Select($conn; "SELECT id, name FROM customers WHERE name = %1")
-	While (MySQL_NextRow($sel)=1)
-		// field indexes are zero-based
-		ALERT(String(MySQL_GetLongIntField($sel; 0))+" "+MySQL_GetTextField($sel; 1))
-	End while 
-	MySQL_CloseSelect($sel)
+	If ($sel=0)
+		ALERT(MySQL_ErrorString($conn))
+	Else 
+		While (MySQL_NextRow($sel)=1)
+			// field indexes are zero-based
+			MySQL_GetLongIntField($sel; 0; $id)
+			MySQL_GetStringField($sel; 1; $name)
+		End while 
+		MySQL_CloseSelect($sel)
+	End if 
 	MySQL_Close($conn)
 End if 
 ```
@@ -90,11 +99,13 @@ short:
 
 - Parameter registrations are consumed by the next `MySQL_Select` or
   `MySQL_Execute` on the connection.
-- A getter that reads SQL NULL returns the empty value and sets
-  `MySQL_ErrorCode` to −5.
-- Values outside the Integer or Longint range return 0 with error −7;
+- A getter that reads SQL NULL writes the empty value to its output and
+  sets `MySQL_ErrorCode` to −5.
+- Values outside the Integer or Longint range give 0 with error −7;
   they are never truncated silently.
 - TLS is used when the server offers it (certificate not verified).
+- Do not follow the guide's `OLD_PASSWORD()` note for 4.1/5.0 servers; current
+  authentication methods are supported.
 
 ## Constants
 

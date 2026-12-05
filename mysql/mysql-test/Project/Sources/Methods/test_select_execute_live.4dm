@@ -7,7 +7,7 @@ $conn:=test_open($config)
 $sel:=MySQL_Select($conn; "SELECT 1 AS a FROM DUAL WHERE 1 = 0")
 ASSERT($sel#0)
 ASSERT(MySQL_FieldCount($sel)=1)
-assert_text(MySQL_GetFieldName($sel; 0); "a"; "field name")
+assert_text(f_name($sel; 0); "a"; "field name")
 ASSERT(MySQL_NextRow($sel)=0)
 MySQL_CloseSelect($sel)
 
@@ -15,12 +15,12 @@ MySQL_CloseSelect($sel)
 $sel:=MySQL_Select($conn; "WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r WHERE n < 500) SELECT n, CONCAT('row', n) AS label FROM r")
 ASSERT($sel#0; MySQL_ErrorString($conn))
 ASSERT(MySQL_FieldCount($sel)=2)
-assert_text(MySQL_GetFieldName($sel; 1); "label"; "second field name")
+assert_text(f_name($sel; 1); "label"; "second field name")
 $rows:=0
 While (MySQL_NextRow($sel)=1)
 	$rows:=$rows+1
 	If ($rows=500)
-		assert_text(MySQL_GetTextField($sel; 1); "row500"; "last row")
+		assert_text(f_text($sel; 1); "row500"; "last row")
 	End if 
 End while 
 ASSERT($rows=500)

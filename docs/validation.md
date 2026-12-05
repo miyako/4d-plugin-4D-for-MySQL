@@ -53,9 +53,9 @@ as the first argument to filter.
 |---|---|
 | macOS universal build (x86_64 + arm64) of the plugin | not built (no macOS host in this session) |
 | Windows x64 build of the plugin | not built (no Windows host in this session) |
-| 4D host (tool4d) tests: `test_offline` and the live methods | written, **never run**; 4D syntax unverified |
+| 4D host (tool4d) tests: `test_offline`, `test_manual_examples_live` and the other live methods | written, **never run**; 4D syntax unverified |
 | Negative runner proof (`ASSERT(False)` suppresses `PASS`) | not done |
-| Manifest letters: `:8` Real return, `&L` write-back for date/time outputs | unverified in a host |
+| Output-parameter write-back for `&L`, `&8`, `&T` (`PA_SetUnistring` on `PA_GetStringParameter`), `&P` and `&O` (`PA_SetBlobHandleParameter`: the SDK documentation says the old BLOB is disposed, while `4DPluginAPI.c` only replaces the handle, so check for a leak) | unverified in a host |
 | `PICTURE TO BLOB` via `PA_ExecuteCommandByID(692)` for the PNG fallback; ownership of `PA_GetPictureData` descriptor strings | unverified in a host |
 | Byte-identical extraction of each embedded format from a real 4D Picture; vector PDF/SVG import | unverified in a host |
 | MySQL 8.0 `caching_sha2_password`, current MySQL 8.4/9.x, current MariaDB LTS (11.4/11.8) | not tested (only MariaDB 10.11) |
@@ -64,4 +64,4 @@ as the first argument to filter.
 | Generated pipeline (`test.yml`, `bump-version.yml`, `release.yml`) | not generated: blocked on the linkage decision |
 | Signing, notarization, Gatekeeper | not done |
 | Native Intel macOS host | not done |
-| Manual examples from the 2004 guide reproduced in the test project | not done (the guide's text was not reachable from this session) |
+| Manual examples from the 2004 guide | reproduced in `test_manual_examples_live` (Select session, Execute with four parameter types, NextRow loop, FieldCount/GetFieldName, error path); **never run** |

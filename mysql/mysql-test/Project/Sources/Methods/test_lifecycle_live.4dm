@@ -9,8 +9,8 @@ ASSERT(($s1#0) & ($s2#0) & ($s1#$s2) & ($s1#$conn))
 ASSERT(MySQL_NextRow($s1)=1)
 MySQL_Execute($conn; "DO 1")
 ASSERT(MySQL_NextRow($s2)=1)
-ASSERT(MySQL_GetLongIntField($s1; 0)=1)
-ASSERT(MySQL_GetLongIntField($s2; 0)=2)
+ASSERT(f_long($s1; 0)=1)
+ASSERT(f_long($s2; 0)=2)
 
 // Closing the connection invalidates its selects.
 MySQL_Close($conn)

@@ -25,13 +25,30 @@ ASSERT(MySQL_ErrorCode($bad)=-1)
 
 // Select-ID commands
 ASSERT(MySQL_FieldCount($bad)=0)
-assert_text(MySQL_GetFieldName($bad; 0); ""; "MySQL_GetFieldName")
+// Getters return through their last parameter, as in the 2004 manual.
+// Outputs start with stale values to show that a failed call clears them.
+var $t : Text
+var $n : Integer
+var $r : Real
+$t:="stale"
+MySQL_GetFieldName($bad; 0; $t)
+assert_text($t; ""; "MySQL_GetFieldName")
 ASSERT(MySQL_NextRow($bad)=0)
-assert_text(MySQL_GetStringField($bad; 0); ""; "MySQL_GetStringField")
-assert_text(MySQL_GetTextField($bad; 0); ""; "MySQL_GetTextField")
-ASSERT(MySQL_GetIntegerField($bad; 0)=0)
-ASSERT(MySQL_GetLongIntField($bad; 0)=0)
-ASSERT(MySQL_GetRealField($bad; 0)=0)
+$t:="stale"
+MySQL_GetStringField($bad; 0; $t)
+assert_text($t; ""; "MySQL_GetStringField")
+$t:="stale"
+MySQL_GetTextField($bad; 0; $t)
+assert_text($t; ""; "MySQL_GetTextField")
+$n:=9
+MySQL_GetIntegerField($bad; 0; $n)
+ASSERT($n=0; "MySQL_GetIntegerField output")
+$n:=9
+MySQL_GetLongIntField($bad; 0; $n)
+ASSERT($n=0; "MySQL_GetLongIntField output")
+$r:=9.5
+MySQL_GetRealField($bad; 0; $r)
+ASSERT($r=0; "MySQL_GetRealField output")
 var $d; $m; $y; $h; $min; $s : Integer
 $d:=9
 $m:=9
@@ -43,10 +60,12 @@ $min:=9
 $s:=9
 MySQL_GetTimeField($bad; 0; $h; $min; $s)
 ASSERT(($h=0) & ($min=0) & ($s=0); "MySQL_GetTimeField outputs")
-$pic:=MySQL_GetPictureField($bad; 0)
+// Picture output is left unchanged on failure (no documented empty-Picture API)
+MySQL_GetPictureField($bad; 0; $pic)
 ASSERT(Picture size($pic)=0)
-$blob:=MySQL_GetBlobField($bad; 0)
-ASSERT(BLOB size($blob)=0)
+SET BLOB SIZE($blob; 3; 0xFF)
+MySQL_GetBlobField($bad; 0; $blob)
+ASSERT(BLOB size($blob)=0; "MySQL_GetBlobField output")
 MySQL_CloseSelect($bad)
 MySQL_CloseSelect($bad)
 

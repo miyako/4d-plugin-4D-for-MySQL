@@ -37,11 +37,38 @@ std::string text_param(PA_PluginParameters params, short index) {
                               static_cast<std::size_t>(PA_GetUnistringLength(u)));
 }
 
-// PA_ReturnString takes a NUL-terminated buffer, so returned text ends at the
-// first U+0000 (SDK limitation, documented in docs/compatibility-matrix.md).
+// PA_ReturnString and PA_SetUnistring take a NUL-terminated buffer, so text
+// handed back to 4D ends at the first U+0000 (SDK limitation, documented in
+// docs/compatibility-matrix.md).
 void return_text(PA_PluginParameters params, const std::string& utf8) {
     std::u16string u = fdm::utf8_to_utf16(utf8);
     PA_ReturnString(params, reinterpret_cast<PA_Unichar*>(const_cast<char16_t*>(u.c_str())));
+}
+
+// Writes a Text output parameter (manifest &T) in place.
+void set_text_param(PA_PluginParameters params, short index, const std::string& utf8) {
+    PA_Unistring* target = PA_GetStringParameter(params, index);  // runtime-owned: never dispose
+    if (!target) return;
+    std::u16string u = fdm::utf8_to_utf16(utf8);
+    PA_SetUnistring(target, reinterpret_cast<PA_Unichar*>(const_cast<char16_t*>(u.c_str())));
+}
+
+// Writes a BLOB output parameter (manifest &O). The new handle belongs to 4D
+// after the call (PA_SetBlobHandleParameter documentation).
+bool set_blob_param(PA_PluginParameters params, short index, const std::string& bytes) {
+    PA_Handle h = PA_NewHandle(static_cast<PA_long32>(bytes.size()));
+    if (!h) return false;
+    if (!bytes.empty()) {
+        char* p = PA_LockHandle(h);
+        if (!p) {
+            PA_DisposeHandle(h);
+            return false;
+        }
+        std::memcpy(p, bytes.data(), bytes.size());
+        PA_UnlockHandle(h);
+    }
+    PA_SetBlobHandleParameter(params, index, h);
+    return true;
 }
 
 // --- handles ------------------------------------------------------------
@@ -335,7 +362,8 @@ void MySQL_FieldCount(PA_PluginParameters params) {
 }
 
 void MySQL_GetFieldName(PA_PluginParameters params) {
-    return_text(params, Engine::instance().field_name(PA_GetLongParameter(params, 1), PA_GetLongParameter(params, 2)));
+    set_text_param(params, 3,
+                   Engine::instance().field_name(PA_GetLongParameter(params, 1), PA_GetLongParameter(params, 2)));
 }
 
 // --- rows -----------------------------------------------------------------
@@ -344,8 +372,14 @@ void MySQL_NextRow(PA_PluginParameters params) {
     PA_ReturnLong(params, Engine::instance().next_row(PA_GetLongParameter(params, 1)));
 }
 
+// Every getter returns its value through the third parameter, as in the 2004
+// manual: MySQL_GetLongIntField(selectID; fieldIndex; fieldValue). On failure
+// the output receives the type's empty value (the Picture output excepted:
+// see MySQL_GetPictureField).
+
 void MySQL_GetStringField(PA_PluginParameters params) {
-    return_text(params, Engine::instance().get_text(PA_GetLongParameter(params, 1), PA_GetLongParameter(params, 2)));
+    set_text_param(params, 3,
+                   Engine::instance().get_text(PA_GetLongParameter(params, 1), PA_GetLongParameter(params, 2)));
 }
 
 void MySQL_GetDateField(PA_PluginParameters params) {
@@ -356,19 +390,23 @@ void MySQL_GetDateField(PA_PluginParameters params) {
 }
 
 void MySQL_GetIntegerField(PA_PluginParameters params) {
-    PA_ReturnLong(params, Engine::instance().get_integer(PA_GetLongParameter(params, 1), PA_GetLongParameter(params, 2)));
+    PA_SetLongParameter(params, 3,
+                        Engine::instance().get_integer(PA_GetLongParameter(params, 1), PA_GetLongParameter(params, 2)));
 }
 
 void MySQL_GetLongIntField(PA_PluginParameters params) {
-    PA_ReturnLong(params, Engine::instance().get_longint(PA_GetLongParameter(params, 1), PA_GetLongParameter(params, 2)));
+    PA_SetLongParameter(params, 3,
+                        Engine::instance().get_longint(PA_GetLongParameter(params, 1), PA_GetLongParameter(params, 2)));
 }
 
 void MySQL_GetTextField(PA_PluginParameters params) {
-    return_text(params, Engine::instance().get_text(PA_GetLongParameter(params, 1), PA_GetLongParameter(params, 2)));
+    set_text_param(params, 3,
+                   Engine::instance().get_text(PA_GetLongParameter(params, 1), PA_GetLongParameter(params, 2)));
 }
 
 void MySQL_GetRealField(PA_PluginParameters params) {
-    PA_ReturnDouble(params, Engine::instance().get_real(PA_GetLongParameter(params, 1), PA_GetLongParameter(params, 2)));
+    PA_SetDoubleParameter(params, 3,
+                          Engine::instance().get_real(PA_GetLongParameter(params, 1), PA_GetLongParameter(params, 2)));
 }
 
 void MySQL_GetTimeField(PA_PluginParameters params) {
@@ -378,6 +416,9 @@ void MySQL_GetTimeField(PA_PluginParameters params) {
     PA_SetLongParameter(params, 5, t.second);
 }
 
+// The SDK documents no way to create an empty Picture, so when no image can
+// be produced the caller's variable is left unchanged and MySQL_ErrorCode
+// reports why.
 void MySQL_GetPictureField(PA_PluginParameters params) {
     PA_long32 select_id = PA_GetLongParameter(params, 1);
     std::string bytes;
@@ -395,7 +436,7 @@ void MySQL_GetPictureField(PA_PluginParameters params) {
                                                 " image");
         return;
     }
-    PA_ReturnPicture(params, picture);  // ownership passes to 4D: never dispose
+    PA_SetPictureParameter(params, 3, picture);  // disposes the old value; 4D owns the new one
 }
 
 void MySQL_GetBlobField(PA_PluginParameters params) {
@@ -403,10 +444,10 @@ void MySQL_GetBlobField(PA_PluginParameters params) {
     std::string bytes = Engine::instance().get_blob(select_id, PA_GetLongParameter(params, 2));
     if (bytes.size() > static_cast<std::size_t>(std::numeric_limits<PA_long32>::max())) {
         Engine::instance().set_select_error(select_id, fdm::kErrValueTooLarge, "BLOB is larger than 2 GiB");
-        return;
+        bytes.clear();
     }
-    if (bytes.empty()) return;  // an untouched BLOB result is empty
-    PA_ReturnBlob(params, bytes.data(), static_cast<PA_long32>(bytes.size()));
+    if (!set_blob_param(params, 3, bytes))
+        Engine::instance().set_select_error(select_id, fdm::kErrInternal, "Could not allocate the BLOB");
 }
 
 void MySQL_CloseSelect(PA_PluginParameters params) { Engine::instance().close_select(PA_GetLongParameter(params, 1)); }
