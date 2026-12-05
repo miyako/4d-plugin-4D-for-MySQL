@@ -1,1 +1,1 @@
-# 4d-plugin-4D-for-MySQL-
+# 4d-plugin-4D-for-MySQL
