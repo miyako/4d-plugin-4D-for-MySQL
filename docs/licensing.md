@@ -66,8 +66,10 @@ Set in `mysql/CMakeLists.txt` before `add_subdirectory`:
   `client_ed25519` and `parsec` are compiled into the client library, so
   nothing is loaded from a plugin directory at run time.
 - Not built: `dialog`, `mysql_clear_password`, `mysql_old_password`,
-  `auth_gssapi_client`, `remote_io`, `replication`, `zstd`, named-pipe and
-  shared-memory transports.
+  `auth_gssapi_client`, `remote_io`, `replication`, `zstd`.
+- Windows: the named-pipe and shared-memory transports cannot be disabled in
+  Connector/C 3.4.9, so they are compiled in statically; the plugin never
+  uses them, because it forces TCP.
 - Windows: static CRT (`/MT`), which Connector/C also enforces itself.
 
 ## LGPL obligations with static linking
