@@ -13,5 +13,11 @@ Project-specific rules:
   are tested natively; `mysql/mysql-4dplugin.cpp` only converts values.
 - Every behavior the manual leaves open is recorded in
   `docs/compatibility-matrix.md`. Change the document with the behavior.
-- MariaDB Connector/C linkage is an open owner decision; see
-  `docs/licensing.md` before touching packaging or generating workflows.
+- MariaDB Connector/C, zlib and (macOS) OpenSSL are linked statically: the
+  owner's decision, using the pipeline's static dependency profile in
+  `.github/plugin-pipeline.json`. Do not reintroduce a shared library. See
+  `docs/licensing.md` before changing components, versions or notices; a new
+  linked library needs a declared component and a notice.
+- Workflows and helpers under `.github/` and `scripts/` are generated. Do not
+  hand-edit them; regenerate from the pinned template and run `--check`:
+  `python3 4d-plugin-template/scripts/generate_plugin_pipeline.py --config .github/plugin-pipeline.json --output . --check`

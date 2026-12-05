@@ -9,7 +9,7 @@
 - ピクチャは 1 つの通常の画像ファイル（PNG、PDF、SVG、TIFF、BMP、JPEG、GIF のいずれか）として保存します。4D 独自のコンテナ形式は使いません。
 - コマンドは追加していません。2004 年版リファレンスガイドの 28 コマンドを、ガイドどおりの構文ですべて実装しています。値を取得するコマンドは最後の引数に値を返すので、既存のコードはそのまま動きます。
 
-> **状態：リリース前です。** コア部分はネイティブテストで MariaDB サーバーに接続して検証済みです。ただし macOS と Windows 向けのビルドも 4D 上での実行もまだ行っておらず、リリースもしていません。何を検証済みかは [docs/validation.md](docs/validation.md) を、MariaDB Connector/C のリンク方式（未決定）については [docs/licensing.md](docs/licensing.md) をご覧ください。
+> **状態：リリース前です。** コア部分はネイティブテストで MariaDB サーバーに接続して検証済みです。ただし macOS と Windows 向けのビルドも 4D 上での実行もまだ行っておらず、リリースもしていません。何を検証済みかは [docs/validation.md](docs/validation.md) を、同梱ライブラリのライセンスについては [docs/licensing.md](docs/licensing.md) をご覧ください。
 
 ## 動作環境
 
@@ -93,8 +93,8 @@ End if
 
 ## ビルド
 
-ビルド手順とテスト手順は [README.md](README.md#building-from-source) を参照してください。
+MariaDB Connector/C、zlib、macOS では OpenSSL も静的にリンクするので、プラグインは各プラットフォームで 1 つのバイナリにまとまります。Windows の TLS には Schannel を使います。ビルド手順とテスト手順は [README.md](README.md#building-from-source) を参照してください。
 
 ## ライセンス
 
-このリポジトリは MIT ライセンスです。MariaDB Connector/C は LGPL-2.1-or-later、zlib は zlib ライセンスです。[THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES) と [docs/licensing.md](docs/licensing.md) を参照してください。
+このリポジトリは MIT ライセンスです。プラグインのバイナリには MariaDB Connector/C（LGPL-2.1-or-later）、zlib（Zlib）、macOS では OpenSSL（Apache-2.0）も含まれます。[THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES) と [docs/licensing.md](docs/licensing.md) を参照してください。

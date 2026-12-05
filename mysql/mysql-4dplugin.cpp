@@ -5,10 +5,6 @@
 #include <string>
 #include <vector>
 
-#if defined(_WIN32)
-#include <windows.h>
-#endif
-
 #include "compatibility/picture_codec.h"
 #include "compatibility/unicode.h"
 #include "core/engine.h"
@@ -25,8 +21,6 @@ constexpr PA_long32 kMaxPictureRepresentations = 64;
 // 4D command numbers used through PA_ExecuteCommandByID.
 constexpr PA_long32 kCommandPictureToBlob = 692;  // PICTURE TO BLOB(picture; blob; codec)
 
-bool g_connector_available = true;
-std::string g_connector_unavailable_reason;
 
 // --- text ---------------------------------------------------------------
 
@@ -176,33 +170,6 @@ void add_parameter(PA_PluginParameters params, BoundValue value) {
     Engine::instance().add_parameter(conn, text_param(params, 2), std::move(value));
 }
 
-#if defined(FDM_DELAYLOAD_CONNECTOR)
-// libmariadb.dll is delay-loaded. Load it from the plugin's own folder by
-// full path before any Connector/C call, so the delay-load helper finds it
-// and Windows never searches the 4D application folder or PATH for it.
-void preload_connector() {
-    HMODULE self = nullptr;
-    if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                            reinterpret_cast<LPCWSTR>(&preload_connector), &self)) {
-        g_connector_available = false;
-        g_connector_unavailable_reason = "Cannot locate the plugin module";
-        return;
-    }
-    std::wstring path(32768, L'\0');
-    DWORD len = GetModuleFileNameW(self, path.data(), static_cast<DWORD>(path.size()));
-    if (len == 0 || len >= path.size()) {
-        g_connector_available = false;
-        g_connector_unavailable_reason = "Cannot locate the plugin module";
-        return;
-    }
-    path.resize(len);
-    path = path.substr(0, path.find_last_of(L"\\/") + 1) + L"libmariadb.dll";
-    if (!LoadLibraryExW(path.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH)) {
-        g_connector_available = false;
-        g_connector_unavailable_reason = "libmariadb.dll could not be loaded from the plugin folder";
-    }
-}
-#endif
 
 }  // namespace
 
@@ -216,14 +183,11 @@ void PluginMain(PA_long32 selector, PA_PluginParameters params) {
         switch (selector) {
             case kInitPlugin:
             case kServerInitPlugin:
-#if defined(FDM_DELAYLOAD_CONNECTOR)
-                preload_connector();
-#endif
                 break;
             case kDeinitPlugin:
             case kServerDeinitPlugin:
                 Engine::instance().shutdown();
-                if (g_connector_available) fdm::client_library_end();
+                fdm::client_library_end();
                 break;
             case kCloseProcess:
                 Engine::instance().forget_context(PA_GetCurrentProcessNumber());
@@ -273,11 +237,6 @@ void MySQL_Connect(PA_PluginParameters params) {
     std::string database = text_param(params, 2);
     std::string user = text_param(params, 3);
     std::string password = text_param(params, 4);
-    if (!g_connector_available) {
-        Engine::instance().set_connect_failure(PA_GetCurrentProcessNumber(), g_connector_unavailable_reason);
-        PA_ReturnLong(params, 0);
-        return;
-    }
     PA_ReturnLong(params, Engine::instance().connect(PA_GetCurrentProcessNumber(), server, database, user, password));
 }
 

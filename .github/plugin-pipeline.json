@@ -1,0 +1,54 @@
+{
+  "build_dir": "mysql/build",
+  "bundle_identifier": "com.4d.mysql",
+  "dependencies": {
+    "allowed_licenses": [
+      "Apache-2.0",
+      "LGPL-2.1-or-later",
+      "Zlib"
+    ],
+    "components": {
+      "mariadb-connector-c": {
+        "license": "LGPL-2.1-or-later",
+        "notice": "mariadb-connector-c.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "openssl": {
+        "license": "Apache-2.0",
+        "notice": "openssl.txt",
+        "platforms": [
+          "macos"
+        ]
+      },
+      "zlib": {
+        "license": "Zlib",
+        "notice": "zlib.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      }
+    },
+    "copyleft_acknowledged": [
+      "LGPL-2.1-or-later"
+    ],
+    "notices_dir": "THIRD-PARTY-NOTICES",
+    "profile": "static",
+    "windows": "none"
+  },
+  "macos_deployment_target": "11.0",
+  "native_tests": true,
+  "product": "mysql",
+  "profile": "macos-universal-windows-x64",
+  "release_branch": "main",
+  "schema": 1,
+  "sdk_dir": "4D-Plugin-SDK",
+  "signing_environment": "release-signing",
+  "signing_policy": "developer-id",
+  "source_dir": "mysql",
+  "startup_method": "test_all",
+  "test_project": "mysql/mysql-test/Project/mysql.4DProject"
+}

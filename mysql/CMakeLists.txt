@@ -22,16 +22,9 @@ set(CONNECTOR_C_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../mariadb-connector-c-src")
 # ---------------------------------------------------------------------------
 # Options
 # ---------------------------------------------------------------------------
-# SHARED (default, per docs/licensing.md): MariaDB Connector/C (LGPL-2.1+) is
-# shipped as a separate, user-replaceable dynamic library inside the plugin.
-# STATIC: Connector/C is linked into the plugin binary (the only linkage the
-# canonical generated pipeline currently accepts; see docs/licensing.md).
-set(MYSQL_CONNECTOR_LINKAGE "SHARED" CACHE STRING "MariaDB Connector/C linkage: SHARED or STATIC")
-set_property(CACHE MYSQL_CONNECTOR_LINKAGE PROPERTY STRINGS SHARED STATIC)
-if(NOT MYSQL_CONNECTOR_LINKAGE MATCHES "^(SHARED|STATIC)$")
-    message(FATAL_ERROR "MYSQL_CONNECTOR_LINKAGE must be SHARED or STATIC")
-endif()
-
+# MariaDB Connector/C (LGPL-2.1-or-later), zlib and, on macOS, OpenSSL are
+# linked statically into the single Mach-O / 4DX: the release uses the
+# canonical pipeline's static dependency profile (docs/licensing.md).
 if(WIN32)
     set(_default_tls "SCHANNEL")
 else()
@@ -39,7 +32,19 @@ else()
 endif()
 set(MYSQL_TLS_BACKEND "${_default_tls}" CACHE STRING "Connector/C TLS backend: SCHANNEL (Windows), OPENSSL, or OFF")
 
-option(MYSQL_BUILD_NATIVE_TESTS "Build the SDK-independent native test executable" OFF)
+# macOS release builds must use the pinned, bundled OpenSSL. On other hosts
+# (native tests) the system OpenSSL may be used instead.
+if(APPLE)
+    set(_default_bundled_openssl ON)
+else()
+    set(_default_bundled_openssl OFF)
+endif()
+option(MYSQL_BUNDLED_OPENSSL "Build the pinned OpenSSL as static libraries at configure time" ${_default_bundled_openssl})
+if(APPLE AND MYSQL_TLS_BACKEND STREQUAL "OPENSSL" AND NOT MYSQL_BUNDLED_OPENSSL)
+    message(FATAL_ERROR "macOS builds must use the bundled OpenSSL (MYSQL_BUNDLED_OPENSSL=ON)")
+endif()
+
+option(MYSQL_BUILD_NATIVE_TESTS "Build the SDK-independent native test executable" ON)
 
 # ---------------------------------------------------------------------------
 # Static CRT on Windows: set before add_subdirectory so Connector/C matches.
@@ -53,7 +58,7 @@ endif()
 # MariaDB Connector/C (pinned submodule)
 # ---------------------------------------------------------------------------
 # Minimal client: no curl, no unit tests, no iconv, bundled zlib. All
-# authentication plugins that are kept are compiled into libmariadb, so no
+# authentication plugins that are kept are compiled into the client library, so no
 # separate client-plugin modules are shipped or loaded from disk.
 set(WITH_UNIT_TESTS OFF CACHE BOOL "" FORCE)
 set(WITH_CURL OFF CACHE BOOL "" FORCE)
@@ -76,12 +81,16 @@ set(CLIENT_PLUGIN_ZSTD "OFF" CACHE STRING "" FORCE)
 set(CLIENT_PLUGIN_PVIO_NPIPE "OFF" CACHE STRING "" FORCE)
 set(CLIENT_PLUGIN_PVIO_SHMEM "OFF" CACHE STRING "" FORCE)
 
+if(MYSQL_TLS_BACKEND STREQUAL "OPENSSL" AND MYSQL_BUNDLED_OPENSSL)
+    include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/BundledOpenSSL.cmake")
+endif()
+
 add_subdirectory("${CONNECTOR_C_DIR}" "${CMAKE_BINARY_DIR}/mariadb-connector-c" EXCLUDE_FROM_ALL)
 
-if(MYSQL_CONNECTOR_LINKAGE STREQUAL "SHARED")
-    set(CONNECTOR_TARGET libmariadb)
-else()
-    set(CONNECTOR_TARGET mariadbclient)
+# The static client library; libmariadb (the shared one) is never built.
+set(CONNECTOR_TARGET mariadbclient)
+if(NOT TARGET ${CONNECTOR_TARGET})
+    message(FATAL_ERROR "Connector/C did not define the ${CONNECTOR_TARGET} target")
 endif()
 
 set(CONNECTOR_INCLUDE_DIRS
@@ -118,9 +127,12 @@ if(MYSQL_BUILD_NATIVE_TESTS)
         tests/native/test_live.cpp)
     target_link_libraries(fdm_native_tests PRIVATE fdm_core)
     target_compile_definitions(fdm_native_tests PRIVATE FDM_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
-    if(MYSQL_CONNECTOR_LINKAGE STREQUAL "SHARED" AND UNIX AND NOT APPLE)
-        set_target_properties(fdm_native_tests PROPERTIES BUILD_RPATH "$<TARGET_FILE_DIR:libmariadb>")
+    if(WIN32)
+        target_compile_options(fdm_native_tests PRIVATE /utf-8)
     endif()
+    # Live tests are skipped unless FDM_TEST_SERVER is set in the environment.
+    enable_testing()
+    add_test(NAME fdm_native_tests COMMAND fdm_native_tests)
 endif()
 
 # ---------------------------------------------------------------------------
@@ -140,7 +152,7 @@ set(PLUGIN_HEADERS
     "${SDK_DIR}/PublicTypes.h"
     "${SDK_DIR}/PrivateTypes.h"
     "${SDK_DIR}/Flags.h")
-set(PLUGIN_RESOURCES manifest.json)
+set(PLUGIN_RESOURCES manifest.json constants.xlf)
 
 if(APPLE)
     add_library(${PLUGIN_NAME} MODULE ${PLUGIN_SOURCES} ${PLUGIN_HEADERS} ${PLUGIN_RESOURCES})
@@ -161,21 +173,6 @@ if(APPLE)
     # Export only the 4D entry point (pitfall 39).
     target_link_options(${PLUGIN_NAME} PRIVATE "LINKER:-exported_symbol,_FourDPackex")
 
-    if(MYSQL_CONNECTOR_LINKAGE STREQUAL "SHARED")
-        # libmariadb.3.dylib lives in Contents/Frameworks and is found through
-        # @loader_path, never through an absolute or Homebrew path.
-        set_target_properties(libmariadb PROPERTIES
-            INSTALL_NAME_DIR "@rpath"
-            BUILD_WITH_INSTALL_NAME_DIR ON)
-        set_target_properties(${PLUGIN_NAME} PROPERTIES
-            BUILD_RPATH "@loader_path/../Frameworks"
-            INSTALL_RPATH "@loader_path/../Frameworks")
-        add_custom_command(TARGET ${PLUGIN_NAME} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_BUNDLE_CONTENT_DIR:${PLUGIN_NAME}>/Frameworks"
-            COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:libmariadb>"
-                    "$<TARGET_BUNDLE_CONTENT_DIR:${PLUGIN_NAME}>/Frameworks/$<TARGET_SONAME_FILE_NAME:libmariadb>"
-            COMMENT "Bundling MariaDB Connector/C into Contents/Frameworks")
-    endif()
 
 elseif(WIN32)
     add_library(${PLUGIN_NAME} SHARED ${PLUGIN_SOURCES} ${PLUGIN_HEADERS})
@@ -194,22 +191,14 @@ elseif(WIN32)
         RUNTIME_OUTPUT_DIRECTORY_RELEASE "${PLUGIN_OUT_DIR}")
     add_custom_command(TARGET ${PLUGIN_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E make_directory "${RESOURCE_OUT_DIR}"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json" "${RESOURCE_OUT_DIR}"
-        COMMENT "Copying manifest.json to Resources")
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json"
+            "${CMAKE_CURRENT_SOURCE_DIR}/constants.xlf" "${RESOURCE_OUT_DIR}"
+        COMMENT "Copying manifest.json and constants.xlf to Resources")
+    # Connector/C with Schannel needs only these system DLLs (all on the
+    # pipeline's allowlist).
+    target_link_libraries(${PLUGIN_NAME} PRIVATE ws2_32 shlwapi secur32 crypt32 bcrypt ncrypt advapi32)
 
-    if(MYSQL_CONNECTOR_LINKAGE STREQUAL "SHARED")
-        # The 4D executable's directory is searched for implicit imports, not
-        # the plugin's. libmariadb.dll is therefore delay-loaded and preloaded
-        # by full path from Contents/Windows64 at kInitPlugin.
-        target_compile_definitions(${PLUGIN_NAME} PRIVATE FDM_DELAYLOAD_CONNECTOR=1)
-        target_link_options(${PLUGIN_NAME} PRIVATE "/DELAYLOAD:libmariadb.dll")
-        target_link_libraries(${PLUGIN_NAME} PRIVATE delayimp)
-        add_custom_command(TARGET ${PLUGIN_NAME} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:libmariadb>" "${PLUGIN_OUT_DIR}"
-            COMMENT "Bundling libmariadb.dll next to the .4DX")
-    else()
-        target_link_libraries(${PLUGIN_NAME} PRIVATE ws2_32 shlwapi secur32 crypt32 bcrypt)
-    endif()
 endif()
 
 target_include_directories(${PLUGIN_NAME} PRIVATE "${SDK_DIR}")

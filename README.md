@@ -21,8 +21,8 @@ to current MySQL and MariaDB servers through
 > MariaDB server, but the plugin has not yet been built or run in 4D on
 > macOS or Windows, and no release has been published. See
 > [docs/validation.md](docs/validation.md) for what is and is not
-> established, and [docs/licensing.md](docs/licensing.md) for the open
-> decision on how MariaDB Connector/C is linked.
+> established, and [docs/licensing.md](docs/licensing.md) for how the
+> bundled libraries are licensed.
 
 ## Requirements
 
@@ -113,7 +113,11 @@ None.
 
 ## Building from source
 
-Prerequisites: CMake 3.20+, Xcode (macOS) or Visual Studio 2022+ (Windows).
+Prerequisites: CMake 3.20+, Perl and Make (macOS, for OpenSSL), Xcode
+(macOS) or Visual Studio 2022+ (Windows). The first macOS configure
+downloads the pinned OpenSSL 3.5.10 release (checked against its SHA-256)
+and builds it for both architectures, which takes a few minutes; later
+configures reuse it.
 
 ```bash
 git clone --recurse-submodules https://github.com/miyako/4d-plugin-4D-for-MySQL.git
@@ -122,7 +126,7 @@ git clone --recurse-submodules https://github.com/miyako/4d-plugin-4D-for-MySQL.
 macOS:
 
 ```bash
-cmake -S mysql -B mysql/build -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DOPENSSL_ROOT_DIR=/path/to/universal-openssl
+cmake -S mysql -B mysql/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
 ```
 
 ```bash
@@ -139,18 +143,21 @@ cmake -S mysql -B mysql/build -A x64
 cmake --build mysql/build --config Release
 ```
 
-`-DMYSQL_CONNECTOR_LINKAGE=STATIC` links Connector/C into the plugin
-instead of shipping it as a separate library; see
-[docs/licensing.md](docs/licensing.md) before choosing.
+MariaDB Connector/C, zlib and (on macOS) OpenSSL are linked statically, so
+the plugin is one self-contained binary per platform. Windows uses Schannel
+for TLS. To relink with a modified Connector/C, replace the
+`mariadb-connector-c-src` submodule and rebuild; see
+[docs/licensing.md](docs/licensing.md).
 
 The plugin is written to `mysql/mysql-test/Plugins/`.
 
 ## Tests
 
-Native tests (any platform, including Linux) of the SDK-independent core:
+Native tests (any platform, including Linux) of the SDK-independent core.
+On Linux the system OpenSSL is used unless `-DMYSQL_BUNDLED_OPENSSL=ON`:
 
 ```bash
-cmake -S mysql -B build/native -DMYSQL_BUILD_NATIVE_TESTS=ON
+cmake -S mysql -B build/native
 ```
 
 ```bash
@@ -176,12 +183,20 @@ methods.
 
 ## CI/CD
 
-Workflows will be generated from the pinned
+The workflows are generated from the pinned
 [4d-plugin-template](https://github.com/miyako/4d-plugin-template)
-(see [AGENTS.md](AGENTS.md)) once the Connector/C linkage is decided.
+(see [AGENTS.md](AGENTS.md)):
+
+- **Build and Test** (`test.yml`): every push and pull request. Builds both
+  platforms, runs the native tests and the tool4d tests, and checks the
+  package layout.
+- **Bump version** (`bump-version.yml`): commits a new `VERSION`.
+- **Build** (`release.yml`): signs, notarizes, verifies and publishes
+  `vVERSION` from the default branch.
 
 ## License
 
-MIT for this repository. MariaDB Connector/C is LGPL-2.1-or-later and zlib
-is under the zlib license; see [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES)
+MIT for this repository. The plugin binaries also contain MariaDB
+Connector/C (LGPL-2.1-or-later), zlib (Zlib) and, on macOS, OpenSSL
+(Apache-2.0); see [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES)
 and [docs/licensing.md](docs/licensing.md).
