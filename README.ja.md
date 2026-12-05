@@ -9,13 +9,21 @@
 - ピクチャは 1 つの通常の画像ファイル（PNG、PDF、SVG、TIFF、BMP、JPEG、GIF のいずれか）として保存します。4D 独自のコンテナ形式は使いません。
 - コマンドは追加していません。2004 年版リファレンスガイドの 28 コマンドを、ガイドどおりの構文ですべて実装しています。値を取得するコマンドは最後の引数に値を返すので、既存のコードはそのまま動きます。
 
-> **状態：リリース前です。** コア部分はネイティブテストで MariaDB サーバーに接続して検証済みです。ただし macOS と Windows 向けのビルドも 4D 上での実行もまだ行っておらず、リリースもしていません。何を検証済みかは [docs/validation.md](docs/validation.md) を、同梱ライブラリのライセンスについては [docs/licensing.md](docs/licensing.md) をご覧ください。
+> **状態：最初のリリース [v0.1.1](https://github.com/miyako/4d-plugin-4D-for-MySQL/releases/tag/v0.1.1) です。**
+> リリースパイプラインでビルドし、macOS 版は署名と公証も済んでいます。macOS（arm64）と Windows（x64）の tool4d 21.0 でデータベースサーバーなしのテストを実行しました。**4D からの実際の MySQL/MariaDB サーバーへの接続はまだテストしていません。** データベース処理は Linux 上で MariaDB 10.11 を相手にネイティブテストで検証済みです。Windows 版のバイナリには Authenticode 署名がありません。何を検証済みかは [docs/validation.md](docs/validation.md) を、同梱ライブラリのライセンスについては [docs/licensing.md](docs/licensing.md) をご覧ください。
 
 ## 動作環境
 
 - 4D 21 以降
 - macOS 11 以降（ユニバーサル：arm64 と x86_64）、または Windows 10/11 x64
 - TCP で接続できる MySQL または MariaDB サーバー
+
+## インストール
+
+1. [リリースページ](https://github.com/miyako/4d-plugin-4D-for-MySQL/releases/tag/v0.1.1) から `mysql-0.1.1.dmg`（macOS 用、公証・ステープル済み）または `mysql-0.1.1.zip` をダウンロードし、`SHA256SUMS` と照合します。
+2. `mysql.bundle` を 4D プロジェクトの `Plugins` フォルダー（`Project` フォルダーと同じ階層）にコピーし、4D を再起動します。同じバンドルが macOS と Windows の両方で動作します。
+
+アーカイブには同梱ライブラリのライセンス表示（`THIRD-PARTY-NOTICES/`、`THIRD-PARTY.json`）とビルドの来歴情報も含まれています。
 
 ## コマンド
 

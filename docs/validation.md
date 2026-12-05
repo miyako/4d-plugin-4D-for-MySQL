@@ -4,7 +4,47 @@ Layers follow the template's
 [qualification matrix](../4d-plugin-template/docs/plugin-pipeline.md#qualification-and-evidence):
 a build target or a native test is not 4D host qualification.
 
-## Evidence so far
+## Release v0.1.1
+
+Published 2026-12-05 from source commit
+[`d57c38e`](https://github.com/miyako/4d-plugin-4D-for-MySQL/commit/d57c38e5d5cff10d085c0412e5baee2b07a46cdc)
+by the **Build** workflow,
+[run 47506717255](https://github.com/miyako/4d-plugin-4D-for-MySQL/actions/runs/47506717255).
+All jobs succeeded: `authorize`, `build / test` (macOS and Windows),
+`build / package-layout`, `sign-package`, `publish`.
+
+| Check | Result |
+|---|---|
+| Release state | [`v0.1.1`](https://github.com/miyako/4d-plugin-4D-for-MySQL/releases/tag/v0.1.1): `draft: false`, `prerelease: false`; tag `v0.1.1` → `d57c38e` |
+| Assets | `mysql-0.1.1.zip`, `mysql-0.1.1.dmg`, `SHA256SUMS`, `PROVENANCE.json`, `zip-notarization.json`, `dmg-notarization.json` |
+| Notarization | ZIP and DMG receipts both `Accepted` |
+| Downloaded ZIP | SHA-256 `d109b030…c4c38a` matches `SHA256SUMS` |
+| Payload | `mysql.bundle` with `Contents/MacOS/mysql` (Mach-O universal: x86_64, arm64), `Contents/Windows64/mysql.4DX` (PE32+ x86-64), `Resources/manifest.json`, `Resources/constants.xlf`, `Info.plist`; plus `LICENSE`, `SDK-LICENSE.md`, `THIRD-PARTY-NOTICES/` (3 files), `THIRD-PARTY.json`, `PROVENANCE.json`, `BUILD-PROVENANCE.json` |
+| `THIRD-PARTY.json` | `linkage: static`, components `mariadb-connector-c`, `openssl`, `zlib`, `copyleft_acknowledged: LGPL-2.1-or-later`, corresponding-source statement naming `d57c38e` |
+| Windows imports (re-read from the downloaded 4DX with `scripts/package.py`) | `ADVAPI32`, `CRYPT32`, `KERNEL32`, `SHLWAPI`, `Secur32`, `WS2_32`, `bcrypt`: system DLLs only, no Visual C++ runtime (static CRT confirmed) |
+| Windows signing | **unsigned** (no Authenticode; the template's policy). The macOS signature does not cover the 4DX. |
+
+Build environment of that run:
+
+| | macOS | Windows |
+|---|---|---|
+| Runner image | `macos-26-arm64` (20261130.0538.1) | `windows-2025-vs2026` (20261129.326.1) |
+| Compiler | AppleClang 21.0.0 | MSVC 19.52.37029 |
+| Native tests (`ctest`, live tests skipped) | pass | pass |
+| tool4d | 21.0, latest build at run time (the action does not log the build number), arm64 | 21.0, latest build at run time, x64 |
+| `test_all` | `test_offline` ran and printed `PASS`; live methods skipped (no server) | same |
+
+What the offline host run exercised, on both platforms: the plugin loads in
+4D with its manifest and the empty `constants.xlf`; every command with an
+invalid ID; output-parameter write-back of empty values for `&T`, `&L`, `&8`
+(Real), `&O` (BLOB) and the date/time `&L` triples, over stale values;
+the Picture output left unchanged; and `MySQL_Connect` failures through the
+statically linked Connector/C (bad port, refused connection) with
+`MySQL_LastConnectFailure`. **Caveat:** the negative runner proof (a failing
+`ASSERT` suppresses `PASS` in headless tool4d) has not been done, so these
+results are not yet conclusive.
+
+## Evidence so far (Linux, before the release)
 
 Environment: Linux x86_64 (Ubuntu 24.04), GCC 13.3, CMake, MariaDB server
 10.11.14, MariaDB Connector/C v3.4.9 built from the pinned submodule with
@@ -54,19 +94,15 @@ as the first argument to filter.
 
 | Gate | Status |
 |---|---|
-| macOS universal build (x86_64 + arm64) of the plugin, including the two-architecture OpenSSL build and `lipo` merge | not built (no macOS host in this session); first proof is the generated **Build and Test** run |
-| Windows x64 build of the plugin (MSVC, Schannel, `/MT`) and the PE import check | not built (no Windows host in this session); first proof is the generated **Build and Test** run |
-| 4D host (tool4d) tests: `test_offline`, `test_manual_examples_live` and the other live methods | written, **never run**; 4D syntax unverified |
-| Negative runner proof (`ASSERT(False)` suppresses `PASS`) | not done |
-| Output-parameter write-back for `&L`, `&8`, `&T` (`PA_SetUnistring` on `PA_GetStringParameter`), `&P` and `&O` (`PA_SetBlobHandleParameter`: the SDK documentation says the old BLOB is disposed, while `4DPluginAPI.c` only replaces the handle, so check for a leak) | unverified in a host |
+| Negative runner proof (`ASSERT(False)` suppresses `PASS` in headless tool4d) | not done; needed before the offline `PASS` counts as conclusive |
+| Live-server 4D host tests (`test_manual_examples_live` and the other `*_live` methods) | written, **never run** (CI has no MySQL server) |
+| Output-parameter write-back of real values (`&T`, `&8`, `&P`, `&O`) | only empty values exercised in a host; BLOB handle replacement: the SDK documentation says the old BLOB is disposed, while `4DPluginAPI.c` only replaces the handle, so check for a leak |
 | `PICTURE TO BLOB` via `PA_ExecuteCommandByID(692)` for the PNG fallback; ownership of `PA_GetPictureData` descriptor strings | unverified in a host |
 | Byte-identical extraction of each embedded format from a real 4D Picture; vector PDF/SVG import | unverified in a host |
+| TLS in a host (bundled OpenSSL on macOS, Schannel on Windows) | not exercised (no server in CI); OpenSSL TLS proven only on Linux |
 | MySQL 8.0 `caching_sha2_password`, current MySQL 8.4/9.x, current MariaDB LTS (11.4/11.8) | not tested (only MariaDB 10.11) |
-| Empty `constants.xlf` (no constants) accepted by 4D | unverified in a host |
-| Packaging checks (`otool -L` system-only, no `LC_RPATH`, `lipo -archs`, PE imports system-only) | enforced by the generated staging; not yet run |
+| Windows Authenticode signing | not done (the release 4DX is unsigned) |
+| Native Intel macOS host; x86_64 4D | not done (CI ran arm64 only) |
+| Gatekeeper/installation check by a user | not done beyond the pipeline's own DMG assessment |
 | `actionlint` on the generated workflows | not run (the tool could not be installed in this session; the template marks it optional) |
-| Workflows on GitHub Actions | generated and committed; no run yet |
 | Counsel review of the static-linking relink offer | not done (see `docs/licensing.md`) |
-| Signing, notarization, Gatekeeper | not done |
-| Native Intel macOS host | not done |
-| Manual examples from the 2004 guide | reproduced in `test_manual_examples_live` (Select session, Execute with four parameter types, NextRow loop, FieldCount/GetFieldName, error path); **never run** |
