@@ -70,7 +70,10 @@ Set in `mysql/CMakeLists.txt` before `add_subdirectory`:
 - Windows: the named-pipe and shared-memory transports cannot be disabled in
   Connector/C 3.4.9, so they are compiled in statically; the plugin never
   uses them, because it forces TCP.
-- Windows: static CRT (`/MT`), which Connector/C also enforces itself.
+- Windows: static CRT (`/MT`) through `CMAKE_MSVC_RUNTIME_LIBRARY`, and
+  `WIN32_LEAN_AND_MEAN`/`NOGDI` for Connector/C's sources. Built as a
+  subproject, Connector/C skips its own MSVC setup, so the plugin's CMake
+  supplies both.
 
 ## LGPL obligations with static linking
 

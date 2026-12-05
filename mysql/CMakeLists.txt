@@ -88,7 +88,21 @@ if(MYSQL_TLS_BACKEND STREQUAL "OPENSSL" AND MYSQL_BUNDLED_OPENSSL)
     include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/BundledOpenSSL.cmake")
 endif()
 
+# Built as a subproject, Connector/C skips its own MSVC setup (IF(NOT
+# IS_SUBPROJECT) in its CMakeLists): it no longer defines WIN32_LEAN_AND_MEAN
+# and NOGDI, so <windows.h> drags in winsock.h and clashes with winsock2.h
+# (parsec.c), and it no longer rewrites /MD to /MT. The static CRT comes from
+# CMAKE_MSVC_RUNTIME_LIBRARY above; the two definitions are added here for
+# Connector/C's directories only, then removed so they do not reach the
+# plugin's own sources.
+if(MSVC)
+    get_directory_property(_fdm_saved_definitions COMPILE_DEFINITIONS)
+    add_compile_definitions(WIN32_LEAN_AND_MEAN NOGDI)
+endif()
 add_subdirectory("${CONNECTOR_C_DIR}" "${CMAKE_BINARY_DIR}/mariadb-connector-c" EXCLUDE_FROM_ALL)
+if(MSVC)
+    set_directory_properties(PROPERTIES COMPILE_DEFINITIONS "${_fdm_saved_definitions}")
+endif()
 
 # The static client library; libmariadb (the shared one) is never built.
 set(CONNECTOR_TARGET mariadbclient)
