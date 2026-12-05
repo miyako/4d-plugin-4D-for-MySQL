@@ -1,1 +1,176 @@
-# 4d-plugin-4D-for-MySQL
+[日本語](README.ja.md)
+
+# 4D for MySQL
+
+A modern native replacement for the historical **4D for MySQL** plugin
+(2003/2004). It keeps the original command names, argument order, 4D types,
+connection/select identifier model and zero-based field indexes, and talks
+to current MySQL and MariaDB servers through
+[MariaDB Connector/C](https://github.com/mariadb-corporation/mariadb-connector-c).
+
+- Unicode end to end (UTF-16 at the 4D boundary, `utf8mb4` on the wire).
+- Values are bound with server-side prepared statements; they are never
+  pasted into SQL.
+- Pictures are stored as one ordinary image file (PNG, PDF, SVG, TIFF, BMP,
+  JPEG or GIF), never as a 4D container.
+- No commands were added. The interface is the complete 28-command set of
+  the 2004 reference guide.
+
+> **Status: pre-release.** The core is tested natively against a live
+> MariaDB server, but the plugin has not yet been built or run in 4D on
+> macOS or Windows, and no release has been published. See
+> [docs/validation.md](docs/validation.md) for what is and is not
+> established, and [docs/licensing.md](docs/licensing.md) for the open
+> decision on how MariaDB Connector/C is linked.
+
+## Requirements
+
+- 4D 21 or later (test project `compatibilityVersion` 2101)
+- macOS 11+ (universal: arm64 and x86_64) or Windows 10/11 x64
+- MySQL or MariaDB server reachable over TCP
+
+## Commands
+
+| Command | Syntax |
+|---|---|
+| `MySQL_Connect` | `MySQL_Connect(server; database; user; password) → Longint` |
+| `MySQL_LastConnectFailure` | `MySQL_LastConnectFailure → Text` |
+| `MySQL_Close` | `MySQL_Close(connID)` |
+| `MySQL_AddIntegerParameter` | `MySQL_AddIntegerParameter(connID; key; value)` |
+| `MySQL_AddLongintParameter` | `MySQL_AddLongintParameter(connID; key; value)` |
+| `MySQL_AddRealParameter` | `MySQL_AddRealParameter(connID; key; value)` |
+| `MySQL_AddStringParameter` | `MySQL_AddStringParameter(connID; key; value)` |
+| `MySQL_AddTextParameter` | `MySQL_AddTextParameter(connID; key; value)` |
+| `MySQL_AddDateParameter` | `MySQL_AddDateParameter(connID; key; value)` |
+| `MySQL_AddPictureParameter` | `MySQL_AddPictureParameter(connID; key; value)` |
+| `MySQL_AddBlobParameter` | `MySQL_AddBlobParameter(connID; key; value)` |
+| `MySQL_Select` | `MySQL_Select(connID; sql) → Longint` |
+| `MySQL_Execute` | `MySQL_Execute(connID; sql)` |
+| `MySQL_ErrorCode` | `MySQL_ErrorCode(connID) → Longint` |
+| `MySQL_ErrorString` | `MySQL_ErrorString(connID) → Text` |
+| `MySQL_FieldCount` | `MySQL_FieldCount(selectID) → Longint` |
+| `MySQL_GetFieldName` | `MySQL_GetFieldName(selectID; fieldIndex) → Text` |
+| `MySQL_NextRow` | `MySQL_NextRow(selectID) → Longint` (1 = row, 0 = end) |
+| `MySQL_GetStringField` | `MySQL_GetStringField(selectID; fieldIndex) → Text` |
+| `MySQL_GetDateField` | `MySQL_GetDateField(selectID; fieldIndex; day; month; year)` |
+| `MySQL_GetIntegerField` | `MySQL_GetIntegerField(selectID; fieldIndex) → Longint` |
+| `MySQL_GetLongIntField` | `MySQL_GetLongIntField(selectID; fieldIndex) → Longint` |
+| `MySQL_GetTextField` | `MySQL_GetTextField(selectID; fieldIndex) → Text` |
+| `MySQL_GetRealField` | `MySQL_GetRealField(selectID; fieldIndex) → Real` |
+| `MySQL_GetTimeField` | `MySQL_GetTimeField(selectID; fieldIndex; hour; minutes; seconds)` |
+| `MySQL_GetPictureField` | `MySQL_GetPictureField(selectID; fieldIndex) → Picture` |
+| `MySQL_GetBlobField` | `MySQL_GetBlobField(selectID; fieldIndex) → BLOB` |
+| `MySQL_CloseSelect` | `MySQL_CloseSelect(selectID)` |
+
+Example:
+
+```4d
+var $conn; $sel : Integer
+$conn:=MySQL_Connect("db.example.com:3306"; "shop"; "user"; "secret")
+If ($conn=0)
+	ALERT(MySQL_LastConnectFailure)
+Else 
+	MySQL_AddTextParameter($conn; "%1"; "O'Reilly")
+	$sel:=MySQL_Select($conn; "SELECT id, name FROM customers WHERE name = %1")
+	While (MySQL_NextRow($sel)=1)
+		// field indexes are zero-based
+		ALERT(String(MySQL_GetLongIntField($sel; 0))+" "+MySQL_GetTextField($sel; 1))
+	End while 
+	MySQL_CloseSelect($sel)
+	MySQL_Close($conn)
+End if 
+```
+
+Do not quote placeholders: write `name = %1`, not `name = '%1'`.
+
+Behaviors that the 2004 guide leaves unspecified (parameter lifetime, SQL
+NULL, overflow, time zones, TLS, picture format selection, error codes) are
+listed in [docs/compatibility-matrix.md](docs/compatibility-matrix.md). In
+short:
+
+- Parameter registrations are consumed by the next `MySQL_Select` or
+  `MySQL_Execute` on the connection.
+- A getter that reads SQL NULL returns the empty value and sets
+  `MySQL_ErrorCode` to −5.
+- Values outside the Integer or Longint range return 0 with error −7;
+  they are never truncated silently.
+- TLS is used when the server offers it (certificate not verified).
+
+## Constants
+
+None.
+
+## Building from source
+
+Prerequisites: CMake 3.20+, Xcode (macOS) or Visual Studio 2022+ (Windows).
+
+```bash
+git clone --recurse-submodules https://github.com/miyako/4d-plugin-4D-for-MySQL.git
+```
+
+macOS:
+
+```bash
+cmake -S mysql -B mysql/build -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DOPENSSL_ROOT_DIR=/path/to/universal-openssl
+```
+
+```bash
+cmake --build mysql/build --config Release
+```
+
+Windows:
+
+```bash
+cmake -S mysql -B mysql/build -A x64
+```
+
+```bash
+cmake --build mysql/build --config Release
+```
+
+`-DMYSQL_CONNECTOR_LINKAGE=STATIC` links Connector/C into the plugin
+instead of shipping it as a separate library; see
+[docs/licensing.md](docs/licensing.md) before choosing.
+
+The plugin is written to `mysql/mysql-test/Plugins/`.
+
+## Tests
+
+Native tests (any platform, including Linux) of the SDK-independent core:
+
+```bash
+cmake -S mysql -B build/native -DMYSQL_BUILD_NATIVE_TESTS=ON
+```
+
+```bash
+cmake --build build/native --target fdm_native_tests
+```
+
+```bash
+FDM_TEST_SERVER=127.0.0.1 FDM_TEST_USER=fourd FDM_TEST_PASSWORD=secret FDM_TEST_DATABASE=fourd_test ./build/native/fdm_native_tests
+```
+
+Without `FDM_TEST_SERVER`, live tests are skipped.
+
+4D host tests run with tool4d:
+
+```bash
+tool4d --dataless --startup-method=test_all --project=mysql/mysql-test/Project/mysql.4DProject
+```
+
+They print `PASS` on success. Copy
+`mysql/mysql-test/Resources/mysql-test-server.example.json` to
+`mysql-test-server.json` in the same folder to enable the live-server
+methods.
+
+## CI/CD
+
+Workflows will be generated from the pinned
+[4d-plugin-template](https://github.com/miyako/4d-plugin-template)
+(see [AGENTS.md](AGENTS.md)) once the Connector/C linkage is decided.
+
+## License
+
+MIT for this repository. MariaDB Connector/C is LGPL-2.1-or-later and zlib
+is under the zlib license; see [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES)
+and [docs/licensing.md](docs/licensing.md).
