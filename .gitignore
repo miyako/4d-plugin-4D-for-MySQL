@@ -1,0 +1,12 @@
+mysql/mysql-test/Data/*
+mysql/mysql-test/Project/DerivedData/*
+mysql/mysql-test/userPreferences.*
+mysql/mysql-test/Plugins/
+mysql/mysql-test/Logs/
+mysql/cmake-build/
+mysql/build/
+build/
+**/xcuserdata/
+*.vcxproj.user
+.DS_Store
+mysql/mysql-test/Resources/mysql-test-server.json

@@ -1,0 +1,24 @@
+{
+    "Tests": {
+        "methods": [
+            "assert_ok",
+            "assert_text",
+            "fixture_blob",
+            "test_all",
+            "test_blob_live",
+            "test_config",
+            "test_connection_live",
+            "test_datetime_live",
+            "test_errors_live",
+            "test_getters_live",
+            "test_lifecycle_live",
+            "test_offline",
+            "test_open",
+            "test_parameters_live",
+            "test_picture_live",
+            "test_select_execute_live",
+            "test_unicode_live"
+        ]
+    },
+    "trash": {}
+}

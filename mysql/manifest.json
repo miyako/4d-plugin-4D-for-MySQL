@@ -1,0 +1,146 @@
+{
+    "name": "4D for MySQL",
+    "id": 20431,
+    "commands": [
+        {
+            "theme": "MySQL Connection",
+            "syntax": "MySQL_Connect(&T;&T;&T;&T):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Connection",
+            "syntax": "MySQL_LastConnectFailure:T",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Connection",
+            "syntax": "MySQL_Close(&L)",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Parameters",
+            "syntax": "MySQL_AddIntegerParameter(&L;&T;&L)",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Parameters",
+            "syntax": "MySQL_AddLongintParameter(&L;&T;&L)",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Parameters",
+            "syntax": "MySQL_AddRealParameter(&L;&T;&8)",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Parameters",
+            "syntax": "MySQL_AddStringParameter(&L;&T;&T)",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Parameters",
+            "syntax": "MySQL_AddTextParameter(&L;&T;&T)",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Parameters",
+            "syntax": "MySQL_AddDateParameter(&L;&T;&D)",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Parameters",
+            "syntax": "MySQL_AddPictureParameter(&L;&T;&P)",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Parameters",
+            "syntax": "MySQL_AddBlobParameter(&L;&T;&O)",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Query",
+            "syntax": "MySQL_Select(&L;&T):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Query",
+            "syntax": "MySQL_Execute(&L;&T)",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Errors and metadata",
+            "syntax": "MySQL_ErrorCode(&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Errors and metadata",
+            "syntax": "MySQL_ErrorString(&L):T",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Errors and metadata",
+            "syntax": "MySQL_FieldCount(&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Errors and metadata",
+            "syntax": "MySQL_GetFieldName(&L;&L):T",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Results",
+            "syntax": "MySQL_NextRow(&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Results",
+            "syntax": "MySQL_GetStringField(&L;&L):T",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Results",
+            "syntax": "MySQL_GetDateField(&L;&L;&L;&L;&L)",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Results",
+            "syntax": "MySQL_GetIntegerField(&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Results",
+            "syntax": "MySQL_GetLongIntField(&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Results",
+            "syntax": "MySQL_GetTextField(&L;&L):T",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Results",
+            "syntax": "MySQL_GetRealField(&L;&L):8",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Results",
+            "syntax": "MySQL_GetTimeField(&L;&L;&L;&L;&L)",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Results",
+            "syntax": "MySQL_GetPictureField(&L;&L):P",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Results",
+            "syntax": "MySQL_GetBlobField(&L;&L):O",
+            "threadSafe": false
+        },
+        {
+            "theme": "MySQL Results",
+            "syntax": "MySQL_CloseSelect(&L)",
+            "threadSafe": false
+        }
+    ]
+}
