@@ -3,6 +3,7 @@
   "bundle_identifier": "com.4d.mysql",
   "consumer_workflows": [
     "pages.yml",
+    "windows-signing-canary.yml",
     "windows-signing-subject-probe.yml"
   ],
   "dependencies": {
