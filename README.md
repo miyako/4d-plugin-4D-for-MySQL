@@ -17,15 +17,17 @@ to current MySQL and MariaDB servers through
   the 2004 reference guide, with its signatures: getters return their value
   through the last parameter, so existing code runs unchanged.
 
-> **Status: first release, [v0.1.1](https://github.com/miyako/4d-plugin-4D-for-MySQL/releases/tag/v0.1.1).**
-> Built, signed and notarized (macOS) by the release pipeline, and run in
-> tool4d 21.0 on macOS (arm64) and Windows (x64) without a database server.
+> **Status: [v0.1.2](https://github.com/miyako/4d-plugin-4D-for-MySQL/releases/tag/v0.1.2).**
+> Built, signed and notarized on both platforms by the release pipeline: the
+> macOS binary carries a Developer ID Application signature with the hardened
+> runtime and a stapled notarization ticket, and the Windows `.4DX` carries an
+> Authenticode signature with an RFC 3161 timestamp. It ran in tool4d 21.0 on
+> macOS (arm64) and Windows (x64) without a database server.
 > It has **not yet been tested inside 4D against a live MySQL or MariaDB
 > server**; the database code is tested natively against MariaDB 10.11 on
-> Linux. The Windows binary is not Authenticode-signed. See
-> [docs/validation.md](docs/validation.md) for exactly what is and is not
-> established, and [docs/licensing.md](docs/licensing.md) for the bundled
-> libraries.
+> Linux. See [docs/validation.md](docs/validation.md) for exactly what is and
+> is not established, and [docs/licensing.md](docs/licensing.md) for the
+> bundled libraries.
 
 ## Requirements
 
@@ -35,10 +37,11 @@ to current MySQL and MariaDB servers through
 
 ## Installation
 
-1. Download `mysql-0.1.1.dmg` (macOS, notarized and stapled) or
-   `mysql-0.1.1.zip` from the
-   [release page](https://github.com/miyako/4d-plugin-4D-for-MySQL/releases/tag/v0.1.1),
-   and check it against `SHA256SUMS`.
+1. Download `mysql-0.1.2.dmg` (macOS, notarized and stapled) or
+   `mysql-0.1.2.zip` from the
+   [release page](https://github.com/miyako/4d-plugin-4D-for-MySQL/releases/tag/v0.1.2),
+   and check it against `SHA256SUMS`. The Windows `.4DX` inside the archive is
+   Authenticode-signed, so `Get-AuthenticodeSignature` reports `Valid`.
 2. Copy `mysql.bundle` into the `Plugins` folder of your 4D project
    (next to the `Project` folder), then restart 4D. The same bundle works on
    macOS and Windows.

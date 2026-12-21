@@ -4,6 +4,31 @@ Layers follow the template's
 [qualification matrix](../4d-plugin-template/docs/plugin-pipeline.md#qualification-and-evidence):
 a build target or a native test is not 4D host qualification.
 
+## Release v0.1.2
+
+Published 2026-12-21 from source commit
+[`6cd05235`](https://github.com/miyako/4d-plugin-4D-for-MySQL/commit/6cd05235b3ba45059d84c1ecd049e438c9d381b0)
+(`chore: bump version to 0.1.2`) by the **Build** workflow. This is the first
+release whose Windows binary is code-signed; `v0.1.1` predates the Windows
+signing job.
+
+| Check | Result |
+|---|---|
+| Release state | [`v0.1.2`](https://github.com/miyako/4d-plugin-4D-for-MySQL/releases/tag/v0.1.2): `draft: false`, `prerelease: false` |
+| Assets | `mysql-0.1.2.zip`, `mysql-0.1.2.dmg`, `SHA256SUMS`, `PROVENANCE.json`, `zip-notarization.json`, `dmg-notarization.json` |
+| Notarization | `zip-notarization.json`: `status: Accepted` (`0c35e243…9179`); `dmg-notarization.json`: `status: Accepted` (`1dce201a…d720`) |
+| macOS signature | `codesign --verify --strict` valid on `mysql.bundle`; `Authority=Developer ID Application`, `TeamIdentifier=Y69CWUC25B`, hardened runtime |
+| Windows signing | **Authenticode signed.** `mysql.4DX` in `mysql-0.1.2.zip`: `osslsigncode verify` reports current = calculated message digest (SHA-256 `857227ce…7746`), signer `CN=株式会社フォーディー・ジャパン` (Microsoft ID Verified CS EOC CA 03, Microsoft Trusted Signing), RFC 3161 timestamp 2026-12-21 08:28:16 UTC from `Microsoft Public RSA Timestamping CA 2020` |
+| Payload | `mysql.bundle` with `Contents/MacOS/mysql` (Mach-O universal: x86_64, arm64) and `Contents/Windows64/mysql.4DX` (PE32+ x86-64) |
+
+The signing certificate is a short-lived EOC certificate (valid 2026-12-20 to
+2026-12-23), so the RFC 3161 timestamp, not the certificate lifetime, carries
+the long-term validity of the signature.
+
+Both platforms were re-verified from the published asset, and the listing on
+[miyako.github.io](https://miyako.github.io) is gated on this check
+(`scripts/verify_signing.py`).
+
 ## Release v0.1.1
 
 Published 2026-12-05 from source commit
@@ -101,7 +126,7 @@ as the first argument to filter.
 | Byte-identical extraction of each embedded format from a real 4D Picture; vector PDF/SVG import | unverified in a host |
 | TLS in a host (bundled OpenSSL on macOS, Schannel on Windows) | not exercised (no server in CI); OpenSSL TLS proven only on Linux |
 | MySQL 8.0 `caching_sha2_password`, current MySQL 8.4/9.x, current MariaDB LTS (11.4/11.8) | not tested (only MariaDB 10.11) |
-| Windows Authenticode signing | not done (the release 4DX is unsigned) |
+| Windows Authenticode signing | **done since v0.1.2** (signer, digest and RFC 3161 timestamp verified). `v0.1.1` remains unsigned; do not redistribute it. |
 | Native Intel macOS host; x86_64 4D | not done (CI ran arm64 only) |
 | Gatekeeper/installation check by a user | not done beyond the pipeline's own DMG assessment |
 | `actionlint` on the generated workflows | not run (the tool could not be installed in this session; the template marks it optional) |
