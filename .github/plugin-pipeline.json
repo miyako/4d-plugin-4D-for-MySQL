@@ -2,7 +2,8 @@
   "build_dir": "mysql/build",
   "bundle_identifier": "com.4d.mysql",
   "consumer_workflows": [
-    "pages.yml"
+    "pages.yml",
+    "windows-signing-subject-probe.yml"
   ],
   "dependencies": {
     "allowed_licenses": [
