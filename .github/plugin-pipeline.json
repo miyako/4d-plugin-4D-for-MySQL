@@ -1,6 +1,9 @@
 {
   "build_dir": "mysql/build",
   "bundle_identifier": "com.4d.mysql",
+  "consumer_workflows": [
+    "pages.yml"
+  ],
   "dependencies": {
     "allowed_licenses": [
       "Apache-2.0",
@@ -50,8 +53,5 @@
   "signing_policy": "developer-id",
   "source_dir": "mysql",
   "startup_method": "test_all",
-  "test_project": "mysql/mysql-test/Project/mysql.4DProject",
-  "consumer_workflows": [
-    "pages.yml"
-  ]
+  "test_project": "mysql/mysql-test/Project/mysql.4DProject"
 }

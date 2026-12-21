@@ -19,6 +19,7 @@ mysql/mysql-test/Resources/mysql-test-server.json
 /.release-package/
 /.signed-distribution/
 /.signed-extracted/
+/.central-signing/
 /.publish-extracted/
 /.draft-upload-check/
 /.draft-extracted/
