@@ -25,3 +25,4 @@ mysql/mysql-test/Resources/mysql-test-server.json
 /.release-notes
 __pycache__/
 # END 4D PLUGIN PIPELINE (managed)
+references/4D_for_MySQL_2004.pdf
