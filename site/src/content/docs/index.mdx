@@ -1,0 +1,127 @@
+---
+title: 4D for MySQL — MySQL and MariaDB for 4D, rebuilt for today
+description: "A clean-room replacement for the 2003/2004 4D for MySQL plug-in: all 28 MySQL_* commands on MariaDB Connector/C with full Unicode, prepared-statement parameters and static linking, for macOS and Windows."
+template: splash
+editUrl: false
+prev: false
+next: false
+hero:
+  title: 4D for MySQL
+---
+
+import { Image } from 'astro:assets';
+import Downloads from '../../components/Downloads.astro';
+import Icon from '../../components/Icon.astro';
+import trustArt from '../../assets/art/trust.jpg';
+import { href } from '../../components/url';
+import data from '../../generated/site.json';
+
+<section class="ct-bleed" aria-labelledby="why">
+<div class="ct-inner">
+<span class="ct-eyebrow">Why 4D for MySQL</span>
+<h2 id="why" class="ct-section-title">Your MySQL_* code keeps working. Everything under it is new.</h2>
+<p class="ct-lead">The plug-in keeps the command names, argument order, zero-based field indexes and output-parameter convention of the original 2003/2004 plug-in, so existing 4D code runs as it is. Underneath, MariaDB Connector/C brings current MySQL and MariaDB servers, utf8mb4 end to end, and server-side prepared statements for every parameter.</p>
+
+<div class="ct-stats">
+  <div class="ct-stat"><b>28</b><span>MySQL_* commands with their legacy signatures</span></div>
+  <div class="ct-stat"><b>9</b><span>typed field getters, from Integer to Picture and BLOB</span></div>
+  <div class="ct-stat"><b>2</b><span>platforms: macOS universal and Windows x64</span></div>
+  <div class="ct-stat"><b>0</b><span>runtime dependencies to install</span></div>
+</div>
+
+<div class="ct-grid">
+  <a class="ct-card" href={href('features/commands/')}>
+    <span class="ct-icon"><Icon name="code" /></span>
+    <h3>The command set</h3>
+    <p>Connections, bound parameters, execution, cursors and typed field values — grouped and documented.</p>
+  </a>
+  <a class="ct-card" href={href('features/data/')}>
+    <span class="ct-icon"><Icon name="layers" /></span>
+    <h3>Data access</h3>
+    <p>Strict UTF-16 ↔ utf8mb4 conversion, prepared-statement binding, Pictures as ordinary image files and BLOB fields.</p>
+  </a>
+  <a class="ct-card" href={href('features/security/')}>
+    <span class="ct-icon"><Icon name="shield" /></span>
+    <h3>Security</h3>
+    <p>Values bound as <code>?</code> parameters — never concatenated into SQL — TLS preferred mode, and an honest account of what changed.</p>
+  </a>
+  <a class="ct-card" href={href('docs/compatibility/')}>
+    <span class="ct-icon"><Icon name="book" /></span>
+    <h3>Compatibility matrix</h3>
+    <p>Every command's signature, behavior and difference from the 2004 reference guide, with the test that pins each decision.</p>
+  </a>
+  <a class="ct-card" href={href('docs/validation/')}>
+    <span class="ct-icon"><Icon name="compass" /></span>
+    <h3>Validation status</h3>
+    <p>Exactly what is and is not established about this first release — read before you deploy.</p>
+  </a>
+  <a class="ct-card" href={href('test-project/')}>
+    <span class="ct-icon"><Icon name="server" /></span>
+    <h3>Test project</h3>
+    <p>A 4D project that exercises every command — the same suite CI runs.</p>
+  </a>
+</div>
+</div>
+</section>
+
+<section class="ct-bleed ct-alt" aria-labelledby="connect">
+<div class="ct-inner">
+<span class="ct-eyebrow">Connecting</span>
+<h2 id="connect" class="ct-section-title">Four parameters, host:port and IPv6</h2>
+<p class="ct-lead"><code>MySQL_Connect</code> keeps the legacy parameter list. Pass a DNS name, <code>x.x.x.x</code>, <code>host:port</code> or a bracketed IPv6 literal — transport is always TCP and the client negotiates utf8mb4.</p>
+
+<div class="ct-compare">
+<div>
+<p class="ct-label">Classic call</p>
+
+```4d
+$conn:=MySQL_Connect("db.example.com:3306"; "app"; "app_user"; $password)
+```
+
+</div>
+<div>
+<p class="ct-label">Then bind values, never concatenate</p>
+
+```4d
+MySQL_AddStringParameter($conn; "%name"; $name)
+MySQL_AddIntegerParameter($conn; "%id"; $id)
+$sel:=MySQL_Select($conn; "SELECT id, name FROM customers WHERE id = %id")
+```
+
+</div>
+</div>
+</div>
+</section>
+
+<section class="ct-bleed" aria-labelledby="trust">
+<div class="ct-inner ct-split">
+<div>
+<span class="ct-eyebrow">Ready to install</span>
+<h2 id="trust" class="ct-section-title">Self-contained, signed and notarized</h2>
+<p class="ct-lead">MariaDB Connector/C is linked statically into the binary — nothing else needs to be installed. Each release is built, tested, signed and published by the repository's own pipeline, from a recorded source commit.</p>
+<ul class="ct-checks">
+  <li>macOS universal binary for Apple silicon and Intel, signed with a Developer ID and notarized by Apple.</li>
+  <li>Windows x64 plugin signed with Authenticode and timestamped.</li>
+  <li>SHA-256 checksums published with every release.</li>
+  <li>Clean-room implementation: derived from the 2004 reference guide and Connector/C's documented behavior, never the original binary.</li>
+  <li>MIT licensed, with the source on GitHub.</li>
+</ul>
+<div class="ct-actions">
+  <a class="ct-btn ct-btn-primary" href={data.release}><Icon name="download" /> {data.releaseVersion ? `Download v${data.releaseVersion}` : 'Download the latest release'}</a>
+  <a class="ct-btn ct-btn-secondary" href={data.github}><Icon name="github" /> View on GitHub</a>
+</div>
+</div>
+<div>
+<Image src={trustArt} alt="" class="ct-art" widths={[480, 800, 1184]} sizes="(min-width: 60rem) 36rem, 100vw" />
+</div>
+</div>
+</section>
+
+<section class="ct-bleed ct-alt" aria-labelledby="start">
+<div class="ct-inner">
+<span class="ct-eyebrow">Get started</span>
+<h2 id="start" class="ct-section-title">Download and connect</h2>
+<p class="ct-lead">Copy <code>mysql.bundle</code> into your project's <code>Plugins</code> folder and restart 4D. If the original plug-in is installed, remove it first — both register the same command names. Then follow the user guide or try the test project.</p>
+<Downloads />
+</div>
+</section>

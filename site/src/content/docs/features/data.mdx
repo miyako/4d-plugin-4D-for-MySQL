@@ -1,0 +1,59 @@
+---
+title: Data access
+description: "utf8mb4 end to end, prepared-statement parameter binding, typed field getters, Pictures as ordinary image files and BLOB fields."
+---
+
+import { Image } from 'astro:assets';
+import art from '../../../assets/art/data.jpg';
+
+<div class="ct-split">
+<div>
+Text crosses the 4D boundary as UTF-16 and is negotiated as <code>utf8mb4</code>
+on the wire — the full Unicode range, including emoji and rare CJK, with no
+manual conversion in your code.
+</div>
+<Image src={art} alt="" class="ct-art" widths={[480, 800, 1184]} sizes="(min-width: 60rem) 36rem, 100vw" />
+</div>
+
+## Bound parameters
+
+The eight `MySQL_Add*Parameter` commands register a `%key` placeholder with a
+typed value. At execution each occurrence becomes a `?` in a server-side
+prepared statement: Integer → SMALLINT, Longint → INT, Real → DOUBLE,
+String/Text → UTF-8 string, Date → DATE, Picture/BLOB → binary (streamed above
+1 MiB). Values are never interpolated into SQL text.
+
+```4d
+MySQL_AddStringParameter($conn; "%name"; $name)
+MySQL_AddDateParameter($conn; "%since"; $since)
+$sel:=MySQL_Select($conn; "SELECT * FROM log WHERE name = %name AND day >= %since")
+```
+
+Registrations are consumed by the next `MySQL_Select` or `MySQL_Execute` on the
+connection — they never accumulate.
+
+## Typed field values
+
+Nine getters read the current row of a select, each writing its result into the
+trailing parameter(s) exactly as the 2004 manual specifies:
+`MySQL_GetStringField`, `MySQL_GetTextField`, `MySQL_GetIntegerField`,
+`MySQL_GetLongIntField`, `MySQL_GetRealField`, `MySQL_GetDateField`,
+`MySQL_GetTimeField`, `MySQL_GetPictureField` and `MySQL_GetBlobField`.
+
+On failure the output receives the type's empty value — **except Picture**,
+which is left unchanged because the 4D SDK cannot create an empty Picture;
+check `MySQL_ErrorCode` after reading one.
+
+## Pictures and BLOBs
+
+`MySQL_AddPictureParameter` / `MySQL_GetPictureField` carry 4D Pictures, which
+are stored as one ordinary image file (PNG, PDF, SVG, TIFF, BMP, JPEG or GIF) —
+never as a 4D container. `MySQL_AddBlobParameter` / `MySQL_GetBlobField` carry
+raw BLOB bytes for everything else.
+
+## Result lifetime
+
+Each `MySQL_Select` stores its whole result on the client
+(`mysql_store_result`), so several selects can stay open on one connection
+while other statements run. Memory use is the size of the result; call
+`MySQL_CloseSelect` when you are done.

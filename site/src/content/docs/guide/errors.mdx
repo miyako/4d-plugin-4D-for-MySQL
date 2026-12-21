@@ -1,0 +1,49 @@
+---
+title: Errors
+description: "MySQL_ErrorCode and MySQL_ErrorString, connect failures, identifier lifecycle and the differences that matter when porting code."
+---
+
+## Where errors surface
+
+- **Connect** — `MySQL_Connect` returns 0; `MySQL_LastConnectFailure` gives the
+  connector's message (for example "Access denied for user …"), kept per 4D
+  process.
+- **Select** — `MySQL_Select` returns 0 on failure; the server's error is on
+  the connection: `MySQL_ErrorCode(connID)` (0 = no error) and
+  `MySQL_ErrorString(connID)`.
+- **Execute** — has no result; check `MySQL_ErrorCode` afterwards if you need
+  to know whether it ran.
+- **Getters** — write the type's empty value on failure; check
+  `MySQL_ErrorCode` (a Picture output is left unchanged instead).
+
+## Identifier lifecycle
+
+Connection and select IDs come from **one monotonic counter** — a connection ID
+is never a valid select ID, and IDs are never reused within a plugin session.
+When the counter reaches 2³¹−1, new connects/selects fail instead of wrapping.
+
+IDs are **global to the 4D application**, not per process. Invalid or stale IDs
+never crash: functions return their empty value and getter outputs receive
+theirs. `MySQL_Close` closes a connection and every select it owns;
+`MySQL_CloseSelect` releases one result; both are safe to repeat.
+
+At plugin unload, `kDeinitPlugin` closes all selects and connections.
+
+## Statements the server rejects
+
+- A `%key` with no registration stays in the SQL → server error (typically
+  1064) → `MySQL_Select` returns 0.
+- `CLIENT_MULTI_STATEMENTS` is off: one statement per call. Extra result sets
+  from `CALL` are drained after the first is stored.
+- `LOAD DATA LOCAL INFILE` is disabled.
+
+## Porting notes
+
+- Integer parameters and fields are declared `&L`/`:L` (Longint) with 16-bit
+  **range checks** — current 4D project databases store Integer as Longint.
+- `MySQL_GetRealParameter`/`GetRealField` use the `&8` token, not `&R`.
+- `MySQL_LastConnectFailure` survives until the next successful connect in the
+  same process — clear it yourself if you poll it.
+
+The complete decision list, each with its pinned test, is in
+[the compatibility matrix](../../docs/compatibility/).

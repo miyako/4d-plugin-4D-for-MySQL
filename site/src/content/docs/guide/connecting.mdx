@@ -1,0 +1,47 @@
+---
+title: Connecting
+description: "MySQL_Connect's four parameters, accepted host forms, fixed timeouts and TLS preferred mode."
+---
+
+`MySQL_Connect(server; database; user; password)` returns a connection ID
+(Longint) or **0 on failure**. After a failure, `MySQL_LastConnectFailure`
+returns the reason — kept per 4D process and cleared by the next successful
+connect in that process.
+
+## The four parameters
+
+| Parameter | Notes |
+|---|---|
+| `server` | DNS name or `x.x.x.x`, `host:port`, `[ipv6]`, `[ipv6]:port`, or a bare IPv6 literal (two or more colons → default port). Empty host → `localhost`. Port must be 1–65535. |
+| `database` | Database name to connect to. |
+| `user` | User name. |
+| `password` | Password. |
+
+```4d
+$conn:=MySQL_Connect("db.example.com:3306"; "app"; "app_user"; $password)
+$conn:=MySQL_Connect("192.168.0.21"; "app"; "app_user"; $password)
+$conn:=MySQL_Connect("[2001:db8::1]:3307"; "app"; "app_user"; $password)
+```
+
+## Transport and character set
+
+- **Always TCP.** `localhost` is never redirected to a Unix socket or named
+  pipe, so the documented host/port behavior is identical on macOS and
+  Windows.
+- The client negotiates **utf8mb4** for client, connection and results.
+- Fixed timeouts: **15 s connect, 300 s read, 300 s write** — the 2004 API has
+  no way to change them.
+
+## TLS
+
+TLS is *preferred*: used when the server offers it, without certificate
+verification; plaintext when it does not. This is a recorded decision — see
+[Security](../../features/security/) and the
+[compatibility matrix](../../docs/compatibility/) for the rationale and its
+limits.
+
+## Closing
+
+`MySQL_Close(connID)` closes the connection **and every select it owns**;
+pending parameter registrations are discarded. Repeated or invalid closes are
+no-ops. `MySQL_CloseSelect(selectID)` releases one stored result.

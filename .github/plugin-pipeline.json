@@ -50,5 +50,8 @@
   "signing_policy": "developer-id",
   "source_dir": "mysql",
   "startup_method": "test_all",
-  "test_project": "mysql/mysql-test/Project/mysql.4DProject"
+  "test_project": "mysql/mysql-test/Project/mysql.4DProject",
+  "consumer_workflows": [
+    "pages.yml"
+  ]
 }

@@ -1,0 +1,76 @@
+---
+title: User guide
+description: "How to use 4D for MySQL: connect, bind parameters, run queries, iterate results and handle errors."
+sidebar:
+  order: 0
+  label: Overview
+---
+
+import Icon from '../../../components/Icon.astro';
+import { href } from '../../../components/url';
+
+The plug-in gives 4D code direct access to MySQL and MariaDB through the
+`MySQL_*` commands of the 2003/2004 plug-in, unchanged. This guide walks through
+the workflow; the [command reference](../reference/connection/) has every
+signature and the [compatibility matrix](../docs/compatibility/) records every
+behavior decision.
+
+Every session follows the same shape:
+
+1. **Connect** — `MySQL_Connect` returns a connection ID, or 0 on failure.
+2. **Bind** — `MySQL_Add*Parameter` registers `%key` values on the connection.
+3. **Execute** — `MySQL_Select` returns a select ID; `MySQL_Execute` runs a
+   statement with no result.
+4. **Iterate** — `MySQL_NextRow` walks rows; the getters read the current one.
+5. **Close** — `MySQL_CloseSelect`, then `MySQL_Close`.
+
+```4d
+var $conn; $sel : Longint
+
+$conn:=MySQL_Connect("db.example.com:3306"; "app"; "app_user"; $password)
+If ($conn=0)
+	ALERT(MySQL_LastConnectFailure())
+	return
+End if
+
+MySQL_AddIntegerParameter($conn; "%min_id"; 100)
+$sel:=MySQL_Select($conn; "SELECT id, name FROM customers WHERE id >= %min_id")
+If ($sel<>0)
+	While (MySQL_NextRow($sel)=1)
+		// MySQL_GetFieldName / the nine typed getters read the current row
+	End while
+	MySQL_CloseSelect($sel)
+Else
+	ALERT(MySQL_ErrorString($conn))
+End if
+MySQL_Close($conn)
+```
+
+## Topics
+
+<div class="ct-grid">
+  <a class="ct-card" href={href('guide/connecting/')}>
+    <span class="ct-icon"><Icon name="globe" /></span>
+    <h3>Connecting</h3>
+    <p>The four parameters, host:port and IPv6 forms, timeouts and TLS.</p>
+  </a>
+  <a class="ct-card" href={href('guide/queries/')}>
+    <span class="ct-icon"><Icon name="database" /></span>
+    <h3>Queries and results</h3>
+    <p>Bound parameters, selects and executes, cursors and the typed getters.</p>
+  </a>
+  <a class="ct-card" href={href('guide/errors/')}>
+    <span class="ct-icon"><Icon name="shield" /></span>
+    <h3>Errors</h3>
+    <p>Error codes and strings, identifier lifecycle, and porting notes.</p>
+  </a>
+</div>
+
+## Ground rules
+
+- All commands run in **cooperative processes** only (`threadSafe: false`).
+- Field indexes are **zero-based** (`0…FieldCount-1`).
+- Text crosses the boundary as UTF-16 ↔ utf8mb4.
+- Connection and select IDs come from **one monotonic counter** and are never
+  reused; invalid IDs are safe — they return empty values, never crash.
+- Getters write their value into output parameters, as in the 2004 manual.

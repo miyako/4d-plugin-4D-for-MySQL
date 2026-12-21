@@ -1,0 +1,134 @@
+---
+title: "Command reference: Field values"
+description: "read fields as 4D types, including Picture and BLOB — signatures, parameters and behavior of the MySQL_* commands in this group."
+sidebar:
+  order: 5
+editUrl: false
+---
+
+The 9 commands of the *Field values* group, in manifest order. Parameter descriptions come from the 2004 reference guide; signatures reflect this implementation — see [the compatibility matrix](../../docs/compatibility/) for decisions and pinned tests.
+
+### `MySQL_GetStringField`
+
+`MySQL_GetStringField(selectID: Longint; fieldIndex: Longint; fieldValue: Text←)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `selectID` | Longint | → Select ID returned by MySQL_Select |
+| `fieldIndex` | Longint | → Index of the field - 0...FieldCount -1 |
+| `fieldValue` | Text | ← Value of the field |
+
+The MySQL_GetStringField command returns the value of the field referenced by fieldIndex.
+
+### `MySQL_GetDateField`
+
+`MySQL_GetDateField(selectID: Longint; fieldIndex: Longint; day: Longint←; month: Longint←; year: Longint←)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `selectID` | Longint | → Select ID returned by MySQL_Select |
+| `fieldIndex` | Longint | → Index of the field - 0...FieldCount -1 |
+| `day` | Longint | ← Value of the day component of the date |
+| `month` | Longint | ← Value of the month component of the date |
+| `year` | Longint | ← Value of the year component of the date |
+
+The MySQL_GetDateField command returns the day, month and year values of the field referenced by fieldIndex.
+
+### `MySQL_GetIntegerField`
+
+`MySQL_GetIntegerField(selectID: Longint; fieldIndex: Longint; fieldValue: Longint←)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `selectID` | Longint | → Select ID returned by MySQL_Select |
+| `fieldIndex` | Longint | → Index of the field - 0...FieldCount -1 |
+| `fieldValue` | Longint | ← Value of the field |
+
+The MySQL_GetIntegerField command returns the value of the field referenced by fieldIndex.
+
+### `MySQL_GetLongIntField`
+
+`MySQL_GetLongIntField(selectID: Longint; fieldIndex: Longint; fieldValue: Longint←)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `selectID` | Longint | → Select ID returned by MySQL_Select |
+| `fieldIndex` | Longint | → Index of the field - 0...FieldCount -1 |
+| `fieldValue` | Longint | ← Value of the field |
+
+The MySQL_GetLongIntField command returns the value of the field referenced by fieldIndex.
+
+### `MySQL_GetTextField`
+
+`MySQL_GetTextField(selectID: Longint; fieldIndex: Longint; fieldValue: Text←)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `selectID` | Longint | → Select ID returned by MySQL_Select |
+| `fieldIndex` | Longint | → Index of the field - 0...FieldCount -1 |
+| `fieldValue` | Text | ← Value of the field |
+
+The MySQL_GetTextField command returns the value of the field referenced by fieldIndex.
+
+### `MySQL_GetRealField`
+
+`MySQL_GetRealField(selectID: Longint; fieldIndex: Longint; fieldValue: Real←)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `selectID` | Longint | → Select ID returned by MySQL_Select |
+| `fieldIndex` | Longint | → Index of the field - 0...FieldCount -1 |
+| `fieldValue` | Real | ← Value of the field |
+
+The MySQL_GetRealField command returns the value of the field referenced by fieldIndex.
+
+### `MySQL_GetTimeField`
+
+`MySQL_GetTimeField(selectID: Longint; fieldIndex: Longint; hour: Longint←; minutes: Longint←; seconds: Longint←)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `selectID` | Longint | → Select ID returned by MySQL_Select |
+| `fieldIndex` | Longint | → Index of the field - 0...FieldCount -1 |
+| `hour` | Longint | ← Value of the hour component of the time |
+| `minutes` | Longint | ← Value of the minutes component of the time |
+| `seconds` | Longint | ← Value of the seconds component of the time |
+
+The MySQL_GetTimeField command returns the hour, minutes and seconds values of the field referenced by fieldIndex.
+
+### `MySQL_GetPictureField`
+
+`MySQL_GetPictureField(selectID: Longint; fieldIndex: Longint; fieldValue: Picture←)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `selectID` | Longint | → Select ID returned by MySQL_Select |
+| `fieldIndex` | Longint | → Index of the field - 0...FieldCount -1 |
+| `fieldValue` | Picture | ← Value of the field |
+
+The MySQL_GetPictureField command returns the value of the field referenced by fieldIndex.
+
+### `MySQL_GetBlobField`
+
+`MySQL_GetBlobField(selectID: Longint; fieldIndex: Longint; fieldValue: Blob←)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `selectID` | Longint | → Select ID returned by MySQL_Select |
+| `fieldIndex` | Longint | → Index of the field - 0...FieldCount -1 |
+| `fieldValue` | Blob | ← Value of the field |
+
+The MySQL_GetBlobField command returns the value of the field referenced by fieldIndex.
+
+## Reading values
+
+All getters take `(selectID; fieldIndex; outputs…)` with zero-based indexes and
+write their value into the trailing parameter(s), as in the 2004 manual — there
+is no function result. `MySQL_GetDateField` returns day/month/year Longints and
+`MySQL_GetTimeField` hour/minutes/seconds.
+
+On failure (invalid ID, no current row, bad index, NULL, conversion error) the
+output receives the type's empty value — **except Picture**, which the SDK
+cannot set to empty and is therefore left unchanged; check `MySQL_ErrorCode`.
+Pictures are stored as ordinary image files (PNG, PDF, SVG, TIFF, BMP, JPEG or
+GIF), never as 4D containers.

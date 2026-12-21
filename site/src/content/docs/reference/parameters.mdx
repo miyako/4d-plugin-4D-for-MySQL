@@ -1,0 +1,118 @@
+---
+title: "Command reference: Bound parameters"
+description: "register values for %key placeholders — signatures, parameters and behavior of the MySQL_* commands in this group."
+sidebar:
+  order: 2
+editUrl: false
+---
+
+The 8 commands of the *Bound parameters* group, in manifest order. Parameter descriptions come from the 2004 reference guide; signatures reflect this implementation — see [the compatibility matrix](../../docs/compatibility/) for decisions and pinned tests.
+
+### `MySQL_AddIntegerParameter`
+
+`MySQL_AddIntegerParameter(connID: Longint; key: Text; paramValue: Longint)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by MySQL_Connect |
+| `key` | Text | → String which will be replaced in the SQL query |
+| `paramValue` | Longint | → Integer value to be substituted for the key |
+
+The MySQL_AddIntegerParameter command replaces a key with an Integer (paramValue) that you can use from your SQL query instead of the value itself.
+
+### `MySQL_AddLongintParameter`
+
+`MySQL_AddLongintParameter(connID: Longint; key: Text; paramValue: Longint)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by MySQL_Connect |
+| `key` | Text | → String which will be replaced in the SQL query |
+| `paramValue` | Longint | → Longint value to be substituted for the key |
+
+The MySQL_AddLongint Parameter command replaces a key with a Longint (paramValue) that you can use from your SQL query instead of the value itself.
+
+### `MySQL_AddRealParameter`
+
+`MySQL_AddRealParameter(connID: Longint; key: Text; paramValue: Real)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by MySQL_Connect |
+| `key` | Text | → String which will be replaced in the SQL query |
+| `paramValue` | Real | → Real value to be substituted for the key |
+
+The MySQL_AddRealParameter command replaces a key with a Real (paramValue) that you can use from your SQL query instead of the value itself.
+
+### `MySQL_AddStringParameter`
+
+`MySQL_AddStringParameter(connID: Longint; key: Text; paramValue: Text)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by MySQL_Connect |
+| `key` | Text | → String which will be replaced in the SQL query |
+| `paramValue` | Text | → String value to be substituted for the key |
+
+The MySQL_AddStringParameter command replaces a key with a String (paramValue) that you can use from your SQL query instead of the value itself.
+
+### `MySQL_AddTextParameter`
+
+`MySQL_AddTextParameter(connID: Longint; key: Text; paramValue: Text)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by MySQL_Connect |
+| `key` | Text | → String which will be replaced in the SQL query |
+| `paramValue` | Text | → Text value to be substituted for the key |
+
+The MySQL_AddTextParameter command replaces a key with a Text (paramValue) that you can use from your SQL query instead of the value itself.
+
+### `MySQL_AddDateParameter`
+
+`MySQL_AddDateParameter(connID: Longint; key: Text; paramValue: Date)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by MySQL_Connect |
+| `key` | Text | → String which will be replaced in the SQL query |
+| `paramValue` | Date | → Date value to be substituted for the key |
+
+The MySQL_AddDateParameter command replaces a key with a Date (paramValue) that you can use from your SQL query instead of the value itself.
+
+### `MySQL_AddPictureParameter`
+
+`MySQL_AddPictureParameter(connID: Longint; key: Text; paramValue: Picture)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by MySQL_Connect |
+| `key` | Text | → String which will be replaced in the SQL query |
+| `paramValue` | Picture | → Picture value to be substituted for the key |
+
+The MySQL_AddPictureParameter command replaces a key with a Picture (paramValue) that you can use from your SQL query instead of the value itself.
+
+### `MySQL_AddBlobParameter`
+
+`MySQL_AddBlobParameter(connID: Longint; key: Text; paramValue: Blob)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by MySQL_Connect |
+| `key` | Text | → String which will be replaced in the SQL query |
+| `paramValue` | Blob | → Blob value to be substituted for the key |
+
+The MySQL_AddBlobParameter command replaces a key with a Blob (paramValue) that you can use from your SQL query instead of the value itself.
+
+## Placeholders and binding
+
+Keys are `%name` placeholders in the SQL text. Values are **never** pasted into
+the statement: each occurrence becomes a `?` in a server-side prepared
+statement, so quoting and escaping are the server's job. Keys are matched only
+in executable SQL — never inside strings, quoted identifiers or comments — and
+the longest key wins (`%10` before `%1`).
+
+**Lifetime:** all registrations on a connection are consumed by the next
+`MySQL_Select` or `MySQL_Execute` on that connection, whether it succeeds or
+fails — they never accumulate. Re-registering a key replaces its value. A key
+that is never registered is left in the SQL and the server reports it.

@@ -1,0 +1,42 @@
+---
+title: Documentation
+description: "The repository's own documents, rendered here: the compatibility matrix, validation status and licensing notes."
+sidebar:
+  order: 0
+  label: Overview
+editUrl: false
+---
+
+import Icon from '../../../components/Icon.astro';
+import { href } from '../../../components/url';
+import data from '../../../generated/site.json';
+
+<div class="ct-grid">
+  <a class="ct-card" href={href('guide/')}>
+    <span class="ct-icon"><Icon name="book" /></span>
+    <h3>User guide</h3>
+    <p>Connecting, bound parameters, queries and results, and error handling — the workflow from connect to close.</p>
+  </a>
+  <a class="ct-card" href={href('reference/connection/')}>
+    <span class="ct-icon"><Icon name="code" /></span>
+    <h3>Command reference</h3>
+    <p>All 28 <code>MySQL_*</code> commands with signatures, parameters and behavior, grouped like the manifest.</p>
+  </a>
+  <a class="ct-card" href={href('docs/compatibility/')}>
+    <span class="ct-icon"><Icon name="layers" /></span>
+    <h3>Compatibility matrix</h3>
+    <p>Every <code>MySQL_*</code> command's signature, behavior and difference from the 2004 reference guide — each decision with a pinned test.</p>
+  </a>
+  <a class="ct-card" href={href('docs/validation/')}>
+    <span class="ct-icon"><Icon name="compass" /></span>
+    <h3>Validation</h3>
+    <p>What is established — and what is not — about this release.</p>
+  </a>
+  <a class="ct-card" href={href('docs/licensing/')}>
+    <span class="ct-icon"><Icon name="shield" /></span>
+    <h3>Licensing</h3>
+    <p>The bundled MariaDB Connector/C and its license obligations.</p>
+  </a>
+</div>
+
+<p class="ct-fine">These pages are generated from the repository's Markdown at build time — the canonical text lives in <a href={`${data.github}`}>the repository</a>.</p>

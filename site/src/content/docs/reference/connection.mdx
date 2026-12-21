@@ -1,0 +1,51 @@
+---
+title: "Command reference: Connection"
+description: "connect, inspect and close connections — signatures, parameters and behavior of the MySQL_* commands in this group."
+sidebar:
+  order: 1
+editUrl: false
+---
+
+The 3 commands of the *Connection* group, in manifest order. Parameter descriptions come from the 2004 reference guide; signatures reflect this implementation — see [the compatibility matrix](../../docs/compatibility/) for decisions and pinned tests.
+
+### `MySQL_Connect`
+
+`MySQL_Connect(server: Text; database: Text; user: Text; password: Text) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `server` | Text | → IP address of MySQL server |
+| `database` | Text | → Individual MySQL database to connect to |
+| `user` | Text | → User name |
+| `password` | Text | → Password |
+
+**Returns:** Connection ID
+
+The MySQL_Connect command returns a Longint that can be passed to any MySQLConnect for 4D methods that expect a connection ID. MySQL_Connect returns 0 when the connection could not be established. Use MySQL_LastConnectFailure to get the reason for this failure.
+
+### `MySQL_LastConnectFailure`
+
+`MySQL_LastConnectFailure()`
+
+The MySQL_LastConnectFailure command returns a String corresponding to the reason for the connection failure.
+
+### `MySQL_Close`
+
+`MySQL_Close(connID: Longint)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by MySQL_Connect |
+
+The MySQL_Close command receives the connection ID (Longint) returned from
+
+## Connecting
+
+`MySQL_Connect(server; database; user; password)` accepts a DNS name or
+`x.x.x.x`, `host:port`, bracketed IPv6, or a bare IPv6 literal; an empty host
+means `localhost`. Transport is always TCP and the client negotiates `utf8mb4`.
+It returns a connection ID, or 0 on failure — read `MySQL_LastConnectFailure`
+for the reason (kept per 4D process). Timeouts are fixed: 15 s connect,
+300 s read/write. See
+[the compatibility matrix](../../docs/compatibility/) for the full decision list,
+including TLS "preferred" mode.

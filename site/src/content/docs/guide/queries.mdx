@@ -1,0 +1,71 @@
+---
+title: Queries and results
+description: "Binding %key parameters, MySQL_Select and MySQL_Execute, iterating with MySQL_NextRow and reading fields with the typed getters."
+---
+
+## Binding parameters
+
+Register values on the connection before executing; each `%key` occurrence in
+the SQL becomes a `?` in a server-side prepared statement:
+
+```4d
+MySQL_AddStringParameter($conn; "%name"; $name)   // Text
+MySQL_AddIntegerParameter($conn; "%id"; $id)      // Integer range
+MySQL_AddLongintParameter($conn; "%big"; $big)    // Longint
+MySQL_AddRealParameter($conn; "%ratio"; $ratio)   // Real
+MySQL_AddDateParameter($conn; "%day"; $day)       // Date
+MySQL_AddPictureParameter($conn; "%img"; $pict)   // Picture
+MySQL_AddBlobParameter($conn; "%blob"; $blob)     // BLOB
+```
+
+- Keys are matched only in executable SQL — never inside `'…'`, `"…"`,
+  `` `…` ``, `--`, `#` or `/* */` comments. The longest key wins (`%10` before
+  `%1`).
+- Re-registering a key replaces its value; **all registrations are consumed by
+  the next `MySQL_Select` or `MySQL_Execute`** on that connection, success or
+  failure.
+- An unregistered placeholder is left in the SQL and the server reports it —
+  typically error 1064, and `MySQL_Select` returns 0.
+
+## Select and Execute
+
+`MySQL_Select(connID; query)` returns a select ID (0 on failure) and stores the
+whole result on the client. `MySQL_Execute(connID; statement)` runs a statement
+with no result — its return value is unused, as in the manual. Statements
+without parameters use the text protocol, so anything that cannot be prepared
+still runs; multi-statements are off.
+
+## Iterating
+
+```4d
+$fields:=MySQL_FieldCount($sel)          // number of columns
+While (MySQL_NextRow($sel)=1)            // 1 = row, 0 = end
+	MySQL_GetFieldName($sel; 0; $colName) // zero-based index
+	MySQL_GetStringField($sel; 0; $value) // writes into $value
+	// … the other eight getters
+End while
+```
+
+Field indexes are **zero-based** (`0…FieldCount-1`). `MySQL_NextRow` returns 1
+while rows remain and 0 at the end. `MySQL_GetFieldName` writes the column name
+into its last parameter. Connection and select IDs share one monotonic counter
+and are never reused.
+
+## Reading values
+
+The nine getters each write into trailing parameter(s), exactly as the 2004
+manual specifies — there is no function result:
+
+| Getter | Outputs |
+|---|---|
+| `MySQL_GetStringField` / `MySQL_GetTextField` | fieldValue (Text) |
+| `MySQL_GetIntegerField` / `MySQL_GetLongIntField` | fieldValue (Longint; Integer range-checked) |
+| `MySQL_GetRealField` | fieldValue (Real, `&8`) |
+| `MySQL_GetDateField` | day; month; year (Longint) |
+| `MySQL_GetTimeField` | hour; minutes; seconds (Longint) |
+| `MySQL_GetPictureField` | fieldValue (Picture — ordinary image file) |
+| `MySQL_GetBlobField` | fieldValue (BLOB) |
+
+On failure the output receives the type's empty value — **except Picture**,
+which is left unchanged; check `MySQL_ErrorCode`. See
+[Data access](../../features/data/) for the details.

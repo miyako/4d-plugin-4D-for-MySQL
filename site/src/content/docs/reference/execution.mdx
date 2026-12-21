@@ -1,0 +1,79 @@
+---
+title: "Command reference: Execution and errors"
+description: "run statements and read error state — signatures, parameters and behavior of the MySQL_* commands in this group."
+sidebar:
+  order: 3
+editUrl: false
+---
+
+The 5 commands of the *Execution and errors* group, in manifest order. Parameter descriptions come from the 2004 reference guide; signatures reflect this implementation — see [the compatibility matrix](../../docs/compatibility/) for decisions and pinned tests.
+
+### `MySQL_Select`
+
+`MySQL_Select(connID: Longint; query: Text) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by MySQL_Connect |
+| `query` | Text | → SQL statement to execute |
+
+**Returns:** Select ID
+
+The MySQL_Select command executes every SQL statement that is supposed to return a set of data, such as “SELECT * FROM mytable”, “SHOW DATABASES”, “SHOW TABLES”, etc. The returned Longint identifies the cursor that contains the results of the MySQL_Select call. This value is used to retrieve the contents of the Select query.
+
+### `MySQL_Execute`
+
+`MySQL_Execute(connID: Longint; statement: Text)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by MySQL_Connect |
+| `statement` | Text | → SQL statement to execute |
+
+The MySQL_Execute command executes SQL statements.
+
+### `MySQL_ErrorCode`
+
+`MySQL_ErrorCode(connID: Longint) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by MySQL_Connect |
+
+**Returns:** Error code (where 0 means no error)
+
+The MySQL_ErrorCode command returns the MySQL error code for the last call to
+
+### `MySQL_ErrorString`
+
+`MySQL_ErrorString(connID: Longint) : Text`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by MySQL_Connect |
+
+**Returns:** Error message string
+
+The MySQL_ErrorString command returns the MySQL error string for the last call to
+
+### `MySQL_CloseSelect`
+
+`MySQL_CloseSelect(selectID: Longint)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `selectID` | Longint | → Select ID returned by MySQL_Select |
+
+The MySQL_CloseSelect command closes the MySQL_Select call referenced in selectID.
+
+## Results and errors
+
+`MySQL_Select` returns a select ID (0 on failure) and stores the whole result
+on the client, so several selects can be open on one connection. Statements
+without registered parameters use the text protocol, so anything that cannot be
+prepared still runs; `CLIENT_MULTI_STATEMENTS` is off — one statement per call.
+
+Errors are reported through `MySQL_ErrorCode` / `MySQL_ErrorString` on the
+connection, not through return values: `MySQL_Execute` has no result, and a
+failed `MySQL_Select` returns 0. `MySQL_CloseSelect` releases a stored result;
+`MySQL_Close` closes the connection and every select it owns.

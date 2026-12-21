@@ -1,0 +1,52 @@
+---
+title: "Command reference: Result cursors"
+description: "field counts, names and row iteration — signatures, parameters and behavior of the MySQL_* commands in this group."
+sidebar:
+  order: 4
+editUrl: false
+---
+
+The 3 commands of the *Result cursors* group, in manifest order. Parameter descriptions come from the 2004 reference guide; signatures reflect this implementation — see [the compatibility matrix](../../docs/compatibility/) for decisions and pinned tests.
+
+### `MySQL_FieldCount`
+
+`MySQL_FieldCount(selectID: Longint) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `selectID` | Longint | → Select ID returned by MySQL_Select |
+
+**Returns:** Number of fields
+
+The MySQL_FieldCount command retrieves the number of fields contained in the result set.
+
+### `MySQL_GetFieldName`
+
+`MySQL_GetFieldName(selectID: Longint; fieldIndex: Longint; fieldName: Text←)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `selectID` | Longint | → Select ID returned by MySQL_Select |
+| `fieldIndex` | Longint | → Index of the field - 0...FieldCount -1 |
+| `fieldName` | Text | ← Field name |
+
+The MySQL_GetFieldName command retrieves the column name for a particular field.
+
+### `MySQL_NextRow`
+
+`MySQL_NextRow(selectID: Longint) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `selectID` | Longint | → Select ID returned by MySQL_Select |
+
+**Returns:** 1 if moved to next row; 0 if no more rows exist
+
+The MySQL_NextRow command advances through the rows of the result. It also needs to be called to move onto the first row of the result (if it exists).
+
+## Iterating a result
+
+Field indexes are **zero-based** (`0…FieldCount-1`). `MySQL_NextRow` returns 1
+while rows remain and 0 at the end. `MySQL_GetFieldName` writes the column name
+into its last parameter. Connection and select IDs come from one monotonic
+counter and are never reused within a plugin session.

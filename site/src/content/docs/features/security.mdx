@@ -1,0 +1,58 @@
+---
+title: Security
+description: "Parameter binding instead of string concatenation, TLS preferred mode, credential handling and the security decisions recorded in the compatibility matrix."
+---
+
+import { Image } from 'astro:assets';
+import art from '../../../assets/art/security.jpg';
+
+<div class="ct-split">
+<div>
+Every value you register with <code>MySQL_Add*Parameter</code> is bound as a
+server-side prepared-statement parameter — the SQL text never contains your
+data, which removes the classic injection path for values.
+</div>
+<Image src={art} alt="" class="ct-art" widths={[480, 800, 1184]} sizes="(min-width: 60rem) 36rem, 100vw" />
+</div>
+
+## Injection safety
+
+```4d
+// Safe: %name is a bound parameter
+MySQL_AddStringParameter($conn; "%name"; $userInput)
+$sel:=MySQL_Select($conn; "SELECT * FROM users WHERE name = %name")
+```
+
+```4d
+// Unsafe: never concatenate untrusted text into SQL
+MySQL_Select($conn; "SELECT * FROM users WHERE name = '" + $userInput + "'")
+```
+
+Keys are matched only in executable SQL — never inside string literals,
+quoted identifiers or comments — so a `%` in your data cannot create a
+placeholder.
+
+## TLS
+
+**Decision (owner review):** TLS is *preferred*. The client uses TLS when the
+server offers it, without certificate verification; a server without TLS is
+reached in plaintext. Connector/C 3.4 otherwise *requires* verified TLS, which
+refused the local test server. This protects against passive eavesdropping but
+**not** against an active man-in-the-middle — the 2004 API cannot carry a CA or
+a verification mode. See
+[the compatibility matrix](../../docs/compatibility/) for the full statement.
+
+## Credentials and transport
+
+- Transport is always TCP; `localhost` is never redirected to a Unix socket or
+  named pipe, so host/port behavior is identical on every platform.
+- `LOAD DATA LOCAL INFILE` is disabled.
+- Authentication methods compiled in: `mysql_native_password`,
+  `caching_sha2_password`, `sha256_password`, `client_ed25519`, `parsec`.
+- The plug-in never logs connection parameters, passwords or SQL.
+
+## What the 2004 guide got wrong
+
+Its note about `SET PASSWORD … = OLD_PASSWORD(…)` for MySQL 4.1/5.0 servers no
+longer applies and must not be followed — the pre-4.1 hash is insecure and
+removed from current servers.

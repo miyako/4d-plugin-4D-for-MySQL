@@ -1,0 +1,46 @@
+---
+title: Test project
+description: "mysql-test: a 4D project that exercises every MySQL_* command — offline checks plus a live-server suite — run headlessly by tool4d."
+---
+
+import data from '../../generated/site.json';
+import Icon from '../../components/Icon.astro';
+
+`mysql/mysql-test` is a 4D project that exercises the plug-in. CI runs it
+headlessly with `tool4d` (`startup_method: test_all`) on every change; you can
+run the same suite locally.
+
+{data.available.testProject ? (
+  <div class="ct-actions">
+    <a class="ct-btn ct-btn-primary" href={`${data.github}/tree/main/mysql/mysql-test`}><Icon name="github" /> Open mysql/mysql-test</a>
+  </div>
+) : (
+  <p class="ct-soon">The test project is not in this checkout.</p>
+)}
+
+## What it covers
+
+Offline methods (no server needed):
+
+- `test_offline`, `test_open`, `test_config` — plugin load and configuration.
+- `test_errors_live`-style guards and assertion helpers (`assert_ok`,
+  `assert_text`) shared by the live suite.
+
+Live-server methods (`*_live`, against a real MySQL/MariaDB):
+
+- `test_connection_live` — connect, failure diagnostics, close.
+- `test_select_execute_live`, `test_parameters_live` — selects, executes and
+  `%key` binding.
+- `test_getters_live`, `test_datetime_live` — the typed field getters.
+- `test_picture_live`, `test_blob_live` — Picture and BLOB round-trips.
+- `test_unicode_live`, `test_lifecycle_live`, `test_manual_examples_live` —
+  utf8mb4 text, ID lifecycle, and the 2004 guide's own examples.
+
+`test_all` is the entry point CI calls; it runs the suite and reports.
+
+## Running it
+
+Build the plug-in, install `mysql.bundle` into the project's `Plugins` folder,
+point the project at your server, and run `test_all`. The database code is also
+tested natively against MariaDB 10.11 on Linux — see
+[validation](../docs/validation/) for what that does and does not prove.

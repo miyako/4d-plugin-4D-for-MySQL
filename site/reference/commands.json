@@ -1,0 +1,709 @@
+[
+ {
+  "name": "MySQL_Connect",
+  "signature": "MySQL_Connect (server; database; user; password) → Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "server",
+    "type": "String",
+    "dir": "→",
+    "desc": "IP address of MySQL server"
+   },
+   {
+    "name": "database",
+    "type": "String",
+    "dir": "→",
+    "desc": "Individual MySQL database to connect to"
+   },
+   {
+    "name": "user",
+    "type": "String",
+    "dir": "→",
+    "desc": "User name"
+   },
+   {
+    "name": "password",
+    "type": "String",
+    "dir": "→",
+    "desc": "Password"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "←",
+   "desc": "Connection ID"
+  },
+  "description": "The MySQL_Connect command returns a Longint that can be passed to any MySQLConnect for 4D methods that expect a connection ID. MySQL_Connect returns 0 when the connection could not be established. Use MySQL_LastConnectFailure to get the reason for this failure."
+ },
+ {
+  "name": "MySQL_LastConnectFailure",
+  "signature": "MySQL_LastConnectFailure → String",
+  "return": "String",
+  "params": [],
+  "result": null,
+  "description": "The MySQL_LastConnectFailure command returns a String corresponding to the reason for the connection failure."
+ },
+ {
+  "name": "MySQL_Close",
+  "signature": "MySQL_Close (connID)",
+  "return": null,
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Connection ID returned by MySQL_Connect"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_Close command receives the connection ID (Longint) returned from"
+ },
+ {
+  "name": "MySQL_AddIntegerParameter",
+  "signature": "MySQL_AddIntegerParameter (connID; key; paramValue)",
+  "return": null,
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Connection ID returned by MySQL_Connect"
+   },
+   {
+    "name": "key",
+    "type": "String",
+    "dir": "→",
+    "desc": "String which will be replaced in the SQL query"
+   },
+   {
+    "name": "paramValue",
+    "type": "Integer",
+    "dir": "→",
+    "desc": "Integer value to be substituted for the key"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_AddIntegerParameter command replaces a key with an Integer (paramValue) that you can use from your SQL query instead of the value itself."
+ },
+ {
+  "name": "MySQL_AddLongintParameter",
+  "signature": "MySQL_AddLongint Parameter (connID; key; paramValue)",
+  "return": null,
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Connection ID returned by MySQL_Connect"
+   },
+   {
+    "name": "key",
+    "type": "String",
+    "dir": "→",
+    "desc": "String which will be replaced in the SQL query"
+   },
+   {
+    "name": "paramValue",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Longint value to be substituted for the key"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_AddLongint Parameter command replaces a key with a Longint (paramValue) that you can use from your SQL query instead of the value itself."
+ },
+ {
+  "name": "MySQL_AddRealParameter",
+  "signature": "MySQL_AddRealParameter (connID; key; paramValue)",
+  "return": null,
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Connection ID returned by MySQL_Connect"
+   },
+   {
+    "name": "key",
+    "type": "String",
+    "dir": "→",
+    "desc": "String which will be replaced in the SQL query"
+   },
+   {
+    "name": "paramValue",
+    "type": "Real",
+    "dir": "→",
+    "desc": "Real value to be substituted for the key"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_AddRealParameter command replaces a key with a Real (paramValue) that you can use from your SQL query instead of the value itself."
+ },
+ {
+  "name": "MySQL_AddStringParameter",
+  "signature": "MySQL_AddStringParameter (connID; key; paramValue)",
+  "return": null,
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Connection ID returned by MySQL_Connect"
+   },
+   {
+    "name": "key",
+    "type": "String",
+    "dir": "→",
+    "desc": "String which will be replaced in the SQL query"
+   },
+   {
+    "name": "paramValue",
+    "type": "String",
+    "dir": "→",
+    "desc": "String value to be substituted for the key"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_AddStringParameter command replaces a key with a String (paramValue) that you can use from your SQL query instead of the value itself."
+ },
+ {
+  "name": "MySQL_AddTextParameter",
+  "signature": "MySQL_AddTextParameter (connID; key; paramValue)",
+  "return": null,
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Connection ID returned by MySQL_Connect"
+   },
+   {
+    "name": "key",
+    "type": "String",
+    "dir": "→",
+    "desc": "String which will be replaced in the SQL query"
+   },
+   {
+    "name": "paramValue",
+    "type": "Text",
+    "dir": "→",
+    "desc": "Text value to be substituted for the key"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_AddTextParameter command replaces a key with a Text (paramValue) that you can use from your SQL query instead of the value itself."
+ },
+ {
+  "name": "MySQL_AddDateParameter",
+  "signature": "MySQL_AddDateParameter (connID; key; paramValue)",
+  "return": null,
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Connection ID returned by MySQL_Connect"
+   },
+   {
+    "name": "key",
+    "type": "String",
+    "dir": "→",
+    "desc": "String which will be replaced in the SQL query"
+   },
+   {
+    "name": "paramValue",
+    "type": "Date",
+    "dir": "→",
+    "desc": "Date value to be substituted for the key"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_AddDateParameter command replaces a key with a Date (paramValue) that you can use from your SQL query instead of the value itself."
+ },
+ {
+  "name": "MySQL_AddPictureParameter",
+  "signature": "MySQL_AddPictureParameter (connID; key; paramValue)",
+  "return": null,
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Connection ID returned by MySQL_Connect"
+   },
+   {
+    "name": "key",
+    "type": "String",
+    "dir": "→",
+    "desc": "String which will be replaced in the SQL query"
+   },
+   {
+    "name": "paramValue",
+    "type": "Picture",
+    "dir": "→",
+    "desc": "Picture value to be substituted for the key"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_AddPictureParameter command replaces a key with a Picture (paramValue) that you can use from your SQL query instead of the value itself."
+ },
+ {
+  "name": "MySQL_AddBlobParameter",
+  "signature": "MySQL_AddBlobParameter (connID; key; paramValue)",
+  "return": null,
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Connection ID returned by MySQL_Connect"
+   },
+   {
+    "name": "key",
+    "type": "String",
+    "dir": "→",
+    "desc": "String which will be replaced in the SQL query"
+   },
+   {
+    "name": "paramValue",
+    "type": "Blob",
+    "dir": "→",
+    "desc": "Blob value to be substituted for the key"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_AddBlobParameter command replaces a key with a Blob (paramValue) that you can use from your SQL query instead of the value itself."
+ },
+ {
+  "name": "MySQL_Select",
+  "signature": "MySQL_Select (connID; query) → Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Connection ID returned by MySQL_Connect"
+   },
+   {
+    "name": "query",
+    "type": "Text",
+    "dir": "→",
+    "desc": "SQL statement to execute"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "←",
+   "desc": "Select ID"
+  },
+  "description": "The MySQL_Select command executes every SQL statement that is supposed to return a set of data, such as “SELECT * FROM mytable”, “SHOW DATABASES”, “SHOW TABLES”, etc. The returned Longint identifies the cursor that contains the results of the MySQL_Select call. This value is used to retrieve the contents of the Select query."
+ },
+ {
+  "name": "MySQL_Execute",
+  "signature": "MySQL_Execute (connID; statement)",
+  "return": null,
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Connection ID returned by MySQL_Connect"
+   },
+   {
+    "name": "statement",
+    "type": "Text",
+    "dir": "→",
+    "desc": "SQL statement to execute"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_Execute command executes SQL statements."
+ },
+ {
+  "name": "MySQL_ErrorCode",
+  "signature": "MySQL_ErrorCode (connID) → Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Connection ID returned by MySQL_Connect"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "←",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The MySQL_ErrorCode command returns the MySQL error code for the last call to"
+ },
+ {
+  "name": "MySQL_ErrorString",
+  "signature": "MySQL_ErrorString (connID) → String",
+  "return": "String",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Connection ID returned by MySQL_Connect"
+   }
+  ],
+  "result": {
+   "type": "String",
+   "dir": "←",
+   "desc": "Error message string"
+  },
+  "description": "The MySQL_ErrorString command returns the MySQL error string for the last call to"
+ },
+ {
+  "name": "MySQL_FieldCount",
+  "signature": "MySQL_FieldCount (selectID) → Integer",
+  "return": "Integer",
+  "params": [
+   {
+    "name": "selectID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Select ID returned by MySQL_Select"
+   }
+  ],
+  "result": {
+   "type": "Integer",
+   "dir": "←",
+   "desc": "Number of fields"
+  },
+  "description": "The MySQL_FieldCount command retrieves the number of fields contained in the result set."
+ },
+ {
+  "name": "MySQL_GetFieldName",
+  "signature": "MySQL_GetFieldName (selectID; fieldIndex; fieldName)",
+  "return": null,
+  "params": [
+   {
+    "name": "selectID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Select ID returned by MySQL_Select"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "→",
+    "desc": "Index of the field - 0...FieldCount -1"
+   },
+   {
+    "name": "fieldName",
+    "type": "String",
+    "dir": "←",
+    "desc": "Field name"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_GetFieldName command retrieves the column name for a particular field."
+ },
+ {
+  "name": "MySQL_NextRow",
+  "signature": "MySQL_NextRow (selectID) → Integer",
+  "return": "Integer",
+  "params": [
+   {
+    "name": "selectID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Select ID returned by MySQL_Select"
+   }
+  ],
+  "result": {
+   "type": "Integer",
+   "dir": "←",
+   "desc": "1 if moved to next row; 0 if no more rows exist"
+  },
+  "description": "The MySQL_NextRow command advances through the rows of the result. It also needs to be called to move onto the first row of the result (if it exists)."
+ },
+ {
+  "name": "MySQL_GetStringField",
+  "signature": "MySQL_GetStringField (selectID; fieldIndex; fieldValue)",
+  "return": null,
+  "params": [
+   {
+    "name": "selectID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Select ID returned by MySQL_Select"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "→",
+    "desc": "Index of the field - 0...FieldCount -1"
+   },
+   {
+    "name": "fieldValue",
+    "type": "String",
+    "dir": "←",
+    "desc": "Value of the field"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_GetStringField command returns the value of the field referenced by fieldIndex."
+ },
+ {
+  "name": "MySQL_GetDateField",
+  "signature": "MySQL_GetDateField (selectID; fieldIndex; day; month; year)",
+  "return": null,
+  "params": [
+   {
+    "name": "selectID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Select ID returned by MySQL_Select"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "→",
+    "desc": "Index of the field - 0...FieldCount -1"
+   },
+   {
+    "name": "day",
+    "type": "Integer",
+    "dir": "←",
+    "desc": "Value of the day component of the date"
+   },
+   {
+    "name": "month",
+    "type": "Integer",
+    "dir": "←",
+    "desc": "Value of the month component of the date"
+   },
+   {
+    "name": "year",
+    "type": "Integer",
+    "dir": "←",
+    "desc": "Value of the year component of the date"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_GetDateField command returns the day, month and year values of the field referenced by fieldIndex."
+ },
+ {
+  "name": "MySQL_GetIntegerField",
+  "signature": "MySQL_GetIntegerField (selectID; fieldIndex; fieldValue)",
+  "return": null,
+  "params": [
+   {
+    "name": "selectID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Select ID returned by MySQL_Select"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "→",
+    "desc": "Index of the field - 0...FieldCount -1"
+   },
+   {
+    "name": "fieldValue",
+    "type": "Integer",
+    "dir": "←",
+    "desc": "Value of the field"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_GetIntegerField command returns the value of the field referenced by fieldIndex."
+ },
+ {
+  "name": "MySQL_GetLongIntField",
+  "signature": "MySQL_GetLongIntField (selectID; fieldIndex; fieldValue)",
+  "return": null,
+  "params": [
+   {
+    "name": "selectID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Select ID returned by MySQL_Select"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "→",
+    "desc": "Index of the field - 0...FieldCount -1"
+   },
+   {
+    "name": "fieldValue",
+    "type": "Integer",
+    "dir": "←",
+    "desc": "Value of the field"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_GetLongIntField command returns the value of the field referenced by fieldIndex."
+ },
+ {
+  "name": "MySQL_GetTextField",
+  "signature": "MySQL_GetTextField (selectID; fieldIndex; fieldValue)",
+  "return": null,
+  "params": [
+   {
+    "name": "selectID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Select ID returned by MySQL_Select"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "→",
+    "desc": "Index of the field - 0...FieldCount -1"
+   },
+   {
+    "name": "fieldValue",
+    "type": "Text",
+    "dir": "←",
+    "desc": "Value of the field"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_GetTextField command returns the value of the field referenced by fieldIndex."
+ },
+ {
+  "name": "MySQL_GetRealField",
+  "signature": "MySQL_GetRealField (selectID; fieldIndex; fieldValue)",
+  "return": null,
+  "params": [
+   {
+    "name": "selectID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Select ID returned by MySQL_Select"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "→",
+    "desc": "Index of the field - 0...FieldCount -1"
+   },
+   {
+    "name": "fieldValue",
+    "type": "Real",
+    "dir": "←",
+    "desc": "Value of the field"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_GetRealField command returns the value of the field referenced by fieldIndex."
+ },
+ {
+  "name": "MySQL_GetTimeField",
+  "signature": "MySQL_GetTimeField (selectID; fieldIndex; hour; minutes; seconds)",
+  "return": null,
+  "params": [
+   {
+    "name": "selectID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Select ID returned by MySQL_Select"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "→",
+    "desc": "Index of the field - 0...FieldCount -1"
+   },
+   {
+    "name": "hour",
+    "type": "Integer",
+    "dir": "←",
+    "desc": "Value of the hour component of the time"
+   },
+   {
+    "name": "minutes",
+    "type": "Integer",
+    "dir": "←",
+    "desc": "Value of the minutes component of the time"
+   },
+   {
+    "name": "seconds",
+    "type": "Integer",
+    "dir": "←",
+    "desc": "Value of the seconds component of the time"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_GetTimeField command returns the hour, minutes and seconds values of the field referenced by fieldIndex."
+ },
+ {
+  "name": "MySQL_GetPictureField",
+  "signature": "MySQL_GetPictureField (selectID; fieldIndex; fieldValue)",
+  "return": null,
+  "params": [
+   {
+    "name": "selectID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Select ID returned by MySQL_Select"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "→",
+    "desc": "Index of the field - 0...FieldCount -1"
+   },
+   {
+    "name": "fieldValue",
+    "type": "Picture",
+    "dir": "←",
+    "desc": "Value of the field"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_GetPictureField command returns the value of the field referenced by fieldIndex."
+ },
+ {
+  "name": "MySQL_GetBlobField",
+  "signature": "MySQL_GetBlobField (selectID; fieldIndex; fieldValue)",
+  "return": null,
+  "params": [
+   {
+    "name": "selectID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Select ID returned by MySQL_Select"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "→",
+    "desc": "Index of the field - 0...FieldCount -1"
+   },
+   {
+    "name": "fieldValue",
+    "type": "Blob",
+    "dir": "←",
+    "desc": "Value of the field"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_GetBlobField command returns the value of the field referenced by fieldIndex."
+ },
+ {
+  "name": "MySQL_CloseSelect",
+  "signature": "MySQL_CloseSelect (selectID)",
+  "return": null,
+  "params": [
+   {
+    "name": "selectID",
+    "type": "Longint",
+    "dir": "→",
+    "desc": "Select ID returned by MySQL_Select"
+   }
+  ],
+  "result": null,
+  "description": "The MySQL_CloseSelect command closes the MySQL_Select call referenced in selectID."
+ }
+]
